@@ -142,3 +142,23 @@ test("both prompt arms share independent version fields and freeze the reported 
  assert.equal(JSON.parse(baseline[1].content).version_context.reported_installed_version,"6.2.23");
  for(const prompt of [baseline,guided])assert.match(prompt[0].content,/Never re-ask a supplied release/);
 });
+test("four additional reports preserve the affected device release separately from the document hint",async()=>{
+ const cases=[
+  ["ZF-1b034c8f202807a0","forum/25681","8.1.39","8.1"],
+  ["ZF-4009379678418b01","content/mc3300x-rfid-stopped-working-updated-datawedge","8.2.16","8.2"],
+  ["ZF-c2d1cc81b9768388","content/wt5400s-can-not-customize-barcode-decoders-datawedge","13.0.325","13.0"],
+  ["ZF-dea1fcea2b5ca4c2","content/how-configure-profile-and-receive-datawedge-broadcast-receiver-intent-programatically-angular-ionic-app","15.0.9","15.0"]
+ ];
+ for(const [id,path,release,edition] of cases){
+  const row=[id,"Public forum (archived)","https://developer.zebra.com/"+path,
+   "Which version applies to this device configuration?",
+   "https://techdocs.zebra.com/datawedge/"+edition.replace(".","-")+"/guide/","",""].join(",");
+  const result=await B.execute(B.csvPacket(csv(row)),{request:never});
+  const plan=result.rows[0].result.plan;
+  assert.equal(plan.version_context.reported_installed_version,release,id);
+  assert.equal(plan.document_hint.version,edition,id);
+  assert.equal(plan.version,"",id);
+  assert.equal(has(plan,installedQuestion),false,id);
+  assert.equal(result.summary.model_runs_completed,0);
+ }
+});

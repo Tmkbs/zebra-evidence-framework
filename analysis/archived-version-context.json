@@ -126,6 +126,54 @@
       "guidance_product": "enterprise-browser",
       "reported_installed_version": null,
       "version_reference": "Author requests a code example without reporting a failed runtime or a release. No installed-build question is warranted at intake."
+    },
+    {
+      "public_case_id": "ZF-1b034c8f202807a0",
+      "forum_url": "https://developer.zebra.com/forum/25681",
+      "archive_commit": "82af21540f7343ca8699be11c27e7808f4609733",
+      "archive_path": "Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/4f5bb3b74b4ef74d487b8658.html",
+      "archive_blob_sha": "ada3f62510cbaab79b3202d6c5334a98150d485e",
+      "review_status": "first_post_inspected_team_review_pending",
+      "context_kind": "runtime",
+      "guidance_product": "datawedge",
+      "reported_installed_version": "8.1.39",
+      "version_reference": "Author explicitly identifies the on-device release while asking about MultiBarcode licensing."
+    },
+    {
+      "public_case_id": "ZF-4009379678418b01",
+      "forum_url": "https://developer.zebra.com/content/mc3300x-rfid-stopped-working-updated-datawedge",
+      "archive_commit": "82af21540f7343ca8699be11c27e7808f4609733",
+      "archive_path": "Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6452eeabfe33b08090e4b914.html",
+      "archive_blob_sha": "86dca31f6a6c2e5cb85b673535c5d27b9396228a",
+      "review_status": "first_post_inspected_team_review_pending",
+      "context_kind": "runtime",
+      "guidance_product": "datawedge",
+      "reported_installed_version": "8.2.16",
+      "version_reference": "Author reports 8.2.16 on the affected MC3300x and recalls 7.3 during earlier development."
+    },
+    {
+      "public_case_id": "ZF-c2d1cc81b9768388",
+      "forum_url": "https://developer.zebra.com/content/wt5400s-can-not-customize-barcode-decoders-datawedge",
+      "archive_commit": "82af21540f7343ca8699be11c27e7808f4609733",
+      "archive_path": "Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/e5c71be0f728f82e5a63cc4c.html",
+      "archive_blob_sha": "2deafa3b4eb46efc863a5d1cb82e1f00d5e57390",
+      "review_status": "first_post_inspected_team_review_pending",
+      "context_kind": "runtime",
+      "guidance_product": "datawedge",
+      "reported_installed_version": "13.0.325",
+      "version_reference": "The affected WT5400 runs DataWedge 13.0.325. The reported 11.4.505 release belongs to a working TC21 comparator; 42.7.35.0 identifies the WT5400 scanning framework."
+    },
+    {
+      "public_case_id": "ZF-dea1fcea2b5ca4c2",
+      "forum_url": "https://developer.zebra.com/content/how-configure-profile-and-receive-datawedge-broadcast-receiver-intent-programatically-angular-ionic-app",
+      "archive_commit": "82af21540f7343ca8699be11c27e7808f4609733",
+      "archive_path": "Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/927a90683ff0a0ba5b69b29a.html",
+      "archive_blob_sha": "ba5f7c7c1d343a31dad98bc63efb02aacbc6dd49",
+      "review_status": "first_post_inspected_team_review_pending",
+      "context_kind": "runtime",
+      "guidance_product": "datawedge",
+      "reported_installed_version": "15.0.9",
+      "version_reference": "Author reports DataWedge 15.0.9 and Android 14 on the TC26 when requesting the profile list."
     }
   ]
 }
