@@ -21,7 +21,9 @@
           "source_excerpt": "I followed this tutorial:",
           "review_note": "Inspected the initial post only. A documentation URL with an edition does not establish the installed version."
         }
-      ]
+      ],
+      "context_kind": "runtime",
+      "public_case_id": "ZF-13bfdb2fe504ac65"
     },
     {
       "id": "ARCHIVE-TC52-MULTIBARCODE",
@@ -40,7 +42,9 @@
           "source_excerpt": "But I'm unable to set it programmatically.",
           "review_note": "Inspected the initial post, including configuration code. No installed DataWedge release was established. Do not infer one from the action constant."
         }
-      ]
+      ],
+      "context_kind": "runtime",
+      "guidance_product": "datawedge"
     },
     {
       "id": "ARCHIVE-WEB-INTEGRATION",
@@ -54,12 +58,14 @@
       "version_reference": "Target models and software configurations are not finalized; several documentation editions are referenced.",
       "observations": [
         {
-          "pattern_id": "installed_version_gap",
+          "pattern_id": "planning_target_undecided",
           "support": true,
           "source_excerpt": "The device models, Android OS versions, and software configurations have not yet been finalized.",
           "review_note": "This is a planning question, not a device failure. Ask about target versions or state conditional advice; do not require a nonexistent installed build."
         }
-      ]
+      ],
+      "context_kind": "planning",
+      "public_case_id": "ZF-87cd0654309e19d4"
     },
     {
       "id": "ARCHIVE-DW62-INTENT",
@@ -78,7 +84,48 @@
           "source_excerpt": "My datawedge version is 6.2.23 on Android 6.0.1 running on TC700K.",
           "review_note": "Negative case: the first post explicitly supplies the installed release. Do not redundantly ask the user for it. Confirm source applicability separately."
         }
-      ]
+      ],
+      "context_kind": "runtime",
+      "public_case_id": "ZF-2d4d077ffd880919",
+      "guidance_product": "datawedge"
+    }
+  ],
+  "additional_context_cases": [
+    {
+      "public_case_id": "ZF-da94f7a1a1234027",
+      "forum_url": "https://developer.zebra.com/content/datawedge-keystroke-output-not-working-initially",
+      "archive_commit": "82af21540f7343ca8699be11c27e7808f4609733",
+      "archive_path": "Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/469d23f0cef6c995287a450b.html",
+      "archive_blob_sha": "19cf0f8964b22590866a9453564ea5645def26f0",
+      "review_status": "first_post_inspected_team_review_pending",
+      "context_kind": "runtime",
+      "guidance_product": "datawedge",
+      "reported_installed_version": "13.0.325",
+      "version_reference": "Author reports DataWedge 13.0.325 on a TC22 with Android 14. The TechDocs link targets edition 13.0."
+    },
+    {
+      "public_case_id": "ZF-1abf2c254e87a197",
+      "forum_url": "https://developer.zebra.com/content/programmatically-enable-free-form-ocr",
+      "archive_commit": "82af21540f7343ca8699be11c27e7808f4609733",
+      "archive_path": "Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html",
+      "archive_blob_sha": "8c362753d773e0e1e061f658c46e7aa4f97d4687",
+      "review_status": "first_post_inspected_team_review_pending",
+      "context_kind": "planning",
+      "guidance_product": "datawedge",
+      "reported_installed_version": null,
+      "version_reference": "Author describes planned application integration, cites the 11.2 and latest documentation, and does not specify a target build."
+    },
+    {
+      "public_case_id": "ZF-aed80ec0a8b24d09",
+      "forum_url": "https://developer.zebra.com/content/sample-javascript-access-ebbatterysmartbatterystatus-api",
+      "archive_commit": "82af21540f7343ca8699be11c27e7808f4609733",
+      "archive_path": "Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/ad1562fbb1c272c7fcde3389.html",
+      "archive_blob_sha": "66e9d69216c7b7b941c49e0af9c89fb411b6f44d",
+      "review_status": "first_post_inspected_team_review_pending",
+      "context_kind": "unknown",
+      "guidance_product": "enterprise-browser",
+      "reported_installed_version": null,
+      "version_reference": "Author requests a code example without reporting a failed runtime or a release. No installed-build question is warranted at intake."
     }
   ]
 }

@@ -46,6 +46,7 @@ const PAGES=Object.freeze({
  "/guidance-team-bridge.js":"guidance-team-bridge.js",
  "/classroom/guidance-team-bridge.js":"guidance-team-bridge.js",
  "/analysis/zebra-pattern-analysis.html":"../analysis/zebra-pattern-analysis.html",
+ "/analysis/archived-version-context.json":"../analysis/archived-version-context.json",
  "/evidence-framework-sandbox.html":"evidence-framework-sandbox.html",
  "/classroom/evidence-framework-sandbox.html":"evidence-framework-sandbox.html",
  "/course.html":"course.html",
@@ -200,7 +201,8 @@ function buildServer(cfg,request=fetch,generateNarration=localNarration.generate
   try{
    const html=fs.readFileSync(path.join(UI_ROOT,page));
    res.statusCode=200;
-   res.setHeader("Content-Type",page.endsWith(".js")?"application/javascript; charset=utf-8":"text/html; charset=utf-8");
+   res.setHeader("Content-Type",page.endsWith(".js")?"application/javascript; charset=utf-8":
+    page.endsWith(".json")?"application/json; charset=utf-8":"text/html; charset=utf-8");
    res.setHeader("Content-Security-Policy","default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https:; img-src 'self' data: blob: https:; media-src blob:; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
    return res.end(html);
   }catch{return json(res,500,{ok:false,error:"Bundled page unavailable"})}

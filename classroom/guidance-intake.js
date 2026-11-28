@@ -8,6 +8,30 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
 const OFFICIAL="techdocs.zebra.com";
+const FORUM_HOSTS=["developer.zebra.com","stackoverflow.com","community.zebra.com"];
+function forumKey(raw){
+ const url=publicURL(raw,FORUM_HOSTS);
+ if(!url)return "";
+ const u=new URL(url);
+ u.hash="";
+ return u.href.replace(/\/$/,"");
+}
+// Join only the source-inspected facts. CSV prose and document targets
+// are never interpreted as reports of installed software.
+function publicCaseContext(row,archive,{manifest=false}={}){
+ const key=forumKey(row.forum_url);
+ const records=[...(archive?.cases||[]),...(archive?.additional_context_cases||[])];
+ const matches=key?records.filter(c=>
+  ["first_post_inspected_team_review_pending","human_reviewed_first_post"].includes(c.review_status)&&
+  forumKey(c.forum_url)===key&&(manifest||c.public_case_id?.toLowerCase()===row.id.toLowerCase())
+ ):[];
+ const reviewed=matches.length===1?matches[0]:null;
+ return {product:reviewed?.guidance_product||"",document_url_hint:row.source_urls?.[0]||"",
+  version_context:{kind:reviewed?.context_kind||"unknown",
+   ...(reviewed?{reported_installed_version:reviewed.reported_installed_version,
+    installed_version_relevant:reviewed.installed_version_relevant}:{}),
+   ...(reviewed?.context_kind==="planning"?{target_configuration_state:"undecided"}:{})}};
+}
 function publicURL(raw,hosts){
  if(typeof raw!=="string"||raw.length>1600)return "";
  try{const u=new URL(raw.trim());return u.protocol==="https:"&&hosts.includes(u.hostname)&&!u.username&&!u.password&&!u.port&&!u.search?u.href:""}catch{return ""}
@@ -43,6 +67,8 @@ function importCSV(s){
   question:column(headers,[/^original (forum |developer )?question$/,/^developer question$/,/^question$/]),
   title:column(headers,[/^case title$/,/^title$/,/^feature\s*\/\s*component$/]),
   forum:column(headers,[/forum.*(link|url)/,/developer.*(link|url)/,/^original question (link|url)$/]),
+  sourceType:column(headers,[/^source type$/]),
+  publicSource:column(headers,[/^source url$/]),
   source:column(headers,[/^target techdocs page\s*\/\s*section$/,/official.*techdocs.*(link|url)/,/original.*techdocs.*(link|url)/,/^techdocs.*(link|url)/,/^target techdocs.*(link|url)/,/^official.*source.*(link|url)/])
  };
  if(map.id<0)throw Error("Public case ID column not found");
@@ -54,7 +80,8 @@ function importCSV(s){
   seen.add(id.toLowerCase());
   const question=get("question");
   const source=publicURL(get("source"),[OFFICIAL]);
-  const forum=publicURL(get("forum"),["developer.zebra.com","stackoverflow.com","community.zebra.com"]);
+  const isPublicForum=/^public forum(?: \(archived\))?$/i.test(get("sourceType"));
+  const forum=publicURL(get("forum")||(isPublicForum?get("publicSource"):""),FORUM_HOSTS);
   // Never substitute a root-cause label, recommended change, summary or title
   // for the original question. A question column is not proof of verbatim input.
   out.push({id,title:get("title").slice(0,160)||id,question:question.length>=12&&question.length<=1800?question:"",
@@ -170,5 +197,5 @@ function checkUnderstanding(packet,choice){
  if(packet?.selection!=="official_media_and_interactive_concept"||packet.checkpoint?.id!=="profile_formatting"||!packet.checkpoint.options.some(o=>o.id===choice))return null;
  return {checkpoint_id:packet.checkpoint.id,choice,correct:choice==="process",feedback:choice==="process"?"Correct. "+packet.checkpoint.explanation:"Not quite. "+packet.checkpoint.explanation,scope:"single_optional_self_check_not_learning_outcome",device_tested:false};
 }
-return Object.freeze({parseCSV,importCSV,offlineEvidence,reviewedLesson,contextualMedia,checkUnderstanding});
+return Object.freeze({parseCSV,importCSV,publicCaseContext,offlineEvidence,reviewedLesson,contextualMedia,checkUnderstanding});
 });

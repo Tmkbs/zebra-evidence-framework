@@ -33,10 +33,12 @@ test("network is opt-in and denied for synthetic and unreviewed sources",async()
  const out=await B.execute(fixture,{mode:"compare",allowNetwork:true,request:()=>assert.fail("network called")});
  assert.ok(out.rows.every(r=>r.status==="network_not_authorized"));assert.equal(out.summary.model_runs_completed,0);
 });
-test("existing public case manifest preserves paraphrases and unknown version/product",async()=>{
+test("existing public manifest joins reviewed context while retaining paraphrase status",async()=>{
  const packet=B.manifestPacket(require("../classroom/public_case_manifest.json"));
  const out=await B.execute(packet);
- assert.equal(out.rows.length,3);assert.ok(out.rows.every(r=>r.question_origin==="public_report_paraphrase"&&r.origin_verified_by_operator===false&&r.result.plan.version===""&&r.result.plan.product===""));
+ assert.equal(out.rows.length,3);assert.ok(out.rows.every(r=>r.question_origin==="public_report_paraphrase"&&r.origin_verified_by_operator===false&&r.result.plan.version===""&&r.evaluation_eligible===false));
+ assert.deepEqual(out.rows.map(r=>r.result.plan.version_context.kind),["planning","runtime","runtime"]);
+ assert.deepEqual(out.rows.map(r=>r.result.plan.product),["","","datawedge"]);
  assert.equal(out.summary.model_runs_completed,0);assert.equal(out.summary.narrated_video_candidates,0);
 });
 test("CSV import does not turn recommendations into original questions",async()=>{
