@@ -60,8 +60,26 @@ function select(plan,evidence=[]){
  const versionSensitive=VERSION_RE.test(text);
  const diagnostic=FAILURE_RE.test(text)&&DEVICE_RE.test(text);
  if(versionSensitive){
-  const def=CATALOG[0];
-  selected.push(make(def,!version?"The question mentions an update/version-sensitive behavior, but no installed version was supplied.":"The question is explicitly version-sensitive; keep the answer pinned to the stated edition.",{application_status:!version?"ask_for_version":"edition_match_required",next_question:!version?"What exact software version or build is installed?":"",evidence_links:[]}));
+  const def=CATALOG[0],reviewed=plan.version_context;
+  if(reviewed){
+   const runtimeMissing=reviewed.installed_version_relevant&&!reviewed.reported_installed_version;
+   const planning=reviewed.kind==="planning";
+   selected.push(make(def,"The question is version-sensitive; keep the reported setup and source edition separate.",{
+    required_context:planning?["target configuration, when needed"]:runtimeMissing?def.required_context:[],
+    safe_next_action:planning?"Scope guidance to the stated target configuration or explain the conditions that would determine applicability.":
+     runtimeMissing?"Ask for the installed version and check source applicability separately.":
+     "Use the existing case context and confirm the applicable documentation edition separately.",
+    abstain_if:"Source applicability or a prerequisite for the specific claim is unclear.",
+    application_status:runtimeMissing?"ask_for_version":"edition_match_required",
+    next_question:runtimeMissing?"What exact software version or build is installed?":"",evidence_links:[]
+   }));
+  }else{
+   selected.push(make(def,"The question is explicitly version-sensitive; check source applicability separately from runtime context.",{
+    safe_next_action:"Use the applicable documentation edition. Ask for runtime details only when relevant and missing.",
+    application_status:!version?"ask_for_version":"edition_match_required",
+    next_question:!version?"Which TechDocs version (documentation edition) applies?":"",evidence_links:[]
+   }));
+  }
  }
  if(diagnostic&&!context.trim()){
   const def=CATALOG[1];

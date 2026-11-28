@@ -6,6 +6,7 @@ const {execFile}=require("node:child_process"),runFile=require("node:util").prom
 const P=require("../classroom/guidance-planner.js"),I=require("../classroom/guidance-intake.js");
 const V=require("../classroom/guidance-visual.js"),S=require("../classroom/guidance-storyboard.js");
 const G=require("./answer-guidance.cjs");
+const archivedContext=require("./archived-version-context.json");
 const R=require("./resolution-routing.cjs");
 const digest=s=>crypto.createHash("sha256").update(s).digest("hex");
 const originKinds=new Set(["synthetic_question","public_report_paraphrase","original_public_question","authorized_support_question","user_question"]);
@@ -31,19 +32,27 @@ function inputRows(packet){
   const reviewed_support=channel==="support_ticket"&&row.question_origin==="authorized_support_question"&&row.origin_verified===true&&row.public_only===true&&row.support_sample_approved===true&&!!sample_ref&&!row.forum_url;
   const reviewed_public=reviewed_forum||reviewed_support;
   return {id:row.id,question_origin:row.question_origin,channel,forum_url,reviewed_public,
-   input:{case_id:row.id,question:row.question,product:row.product||"",version:row.version||"",context:row.context||"",source_urls:row.source_urls||[],public_only:reviewed_public},
+   input:{case_id:row.id,question:row.question,product:row.product||"",version:row.version||"",context:row.context||"",source_urls:row.source_urls||[],public_only:reviewed_public,
+    version_context:row.version_context,document_url_hint:row.document_url_hint,source_applicability_reviewed:row.source_applicability_reviewed},
    origin_verified_by_operator:reviewed_public,source_group:reviewed_support?"support:"+sample_ref:forum_url?forum_url.split("#")[0]:""};
  });
 }
 function csvPacket(raw){
  const imported=I.importCSV(raw);
  return {schema:"zebra-batch-input/v1",cases:imported.rows.map(row=>({id:row.id,question:row.question,question_origin:"public_report_paraphrase",
-  forum_url:row.forum_url,product:"",version:"",source_urls:[],public_only:false,origin_verified:false})),
-  csv_intake:{total_input_rows:imported.total_input_rows,skipped_rows:imported.skipped_rows,question_column:imported.question_column,eligible_for_evaluation:0}};
+  forum_url:row.forum_url,...I.publicCaseContext(row,archivedContext),version:"",source_urls:[],public_only:false,origin_verified:false})),
+  csv_intake:{total_input_rows:imported.total_input_rows,skipped_rows:imported.skipped_rows,question_column:imported.question_column,
+   rows_with_forum_url:imported.rows.filter(row=>row.forum_url).length,
+   rows_with_supported_edition_hint:imported.rows.filter(row=>P.documentHint(row.source_urls[0])?.product_supported).length,
+   eligible_for_evaluation:0}};
 }
 function manifestPacket(raw){
  if(raw?.schema!=="public-research-case-manifest/v1"||!Array.isArray(raw.cases))throw Error("Invalid public case manifest");
- return {schema:"zebra-batch-input/v1",cases:raw.cases.map(r=>({id:r.id,question:r.question,question_origin:"public_report_paraphrase",forum_url:r.original_public_url,product:"",version:"",public_only:false,origin_verified:false,source_urls:[]}))};
+ return {schema:"zebra-batch-input/v1",cases:raw.cases.map(r=>{
+  const row={id:r.id,question:r.question,question_origin:"public_report_paraphrase",forum_url:r.original_public_url,
+   version:"",public_only:false,origin_verified:false,source_urls:[]};
+  return {...row,...I.publicCaseContext(row,archivedContext,{manifest:true})};
+ })};
 }
 function summarize(rows,mode){
  const counts={};const seen=new Set();let blocked=0,failed=0,skipped=0,models=0,pairs=0,videoPlans=0,videoEncoded=0;

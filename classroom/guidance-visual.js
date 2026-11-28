@@ -130,7 +130,7 @@ function graph(plan,result={},inputState={}){
  }
  if(codes){
   return make("result_discrepancy","Result codes — evidence comparison","The same edition uses two different parameter spellings. Inspect the prose and prototype separately.",
-   [["question"],["overview","prototype"],["boundary"]],{id:"boundary",text:"Do not choose a parameter from this discrepancy alone. Confirm the target API, actual installed build and observed result/logs; escalate the wording conflict for review."},
+   [["question"],["overview","prototype"],["boundary"]],{id:"boundary",text:"Do not choose a parameter from this discrepancy alone. Review the target API and observed result logs; escalate the wording conflict for review."},
    [genericStart,
     node("overview","Overview","RECEIVE_RESULT","source","The prose uses this exact parameter spelling.",[codes[0]]),
     node("prototype","Function prototype","SEND_RESULT","source","The code uses a different exact spelling.",[codes[1]]),
@@ -143,7 +143,7 @@ function graph(plan,result={},inputState={}){
  }
  return make("source_route","Evidence route","No checked visual template matches this question and exact evidence. The generic map makes no additional technical claims.",
    [["question"],["edition"],["source"],["next"]],{id:"source",text:Array.isArray(result.sources)?"Inspect the retrieved excerpt and check whether it answers the question.":"Retrieve and inspect the version-specific official article before offering detailed guidance."},
-   [genericStart,node("edition","Version scope",plan.product+" "+plan.version,"reported","Reported edition is not verified on-device."),
+   [genericStart,node("edition","Version scope",plan.product+" "+plan.version,"reported","Selected documentation edition. It does not identify the device’s installed release."),
     node("source","Official source route",(plan.source_urls||[]).length+" selected link(s)","check","An applicable source link is not proof of content or answer accuracy.",
      (plan.source_urls||[]).map(url=>({url,section:"Selected article",origin:"selected_link"}))),
     node("next","Evidence-aware answer","Review before use","waiting","An unsupported topic does not get an invented visual explanation.")]);

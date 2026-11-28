@@ -37,6 +37,15 @@ function officialURL(raw,product,version){
  if(u.hash&&!/^#[A-Za-z0-9_.:-]{1,100}$/.test(u.hash))throw Error("Invalid section anchor");
  return u.href;
 }
+function documentHint(raw){
+ if(!raw||typeof raw!=="string")return null;
+ try{
+  const [,product,pathEdition]=new URL(raw).pathname.split("/");
+  if(!/^[a-z0-9-]+$/.test(product)||!/^\d{1,3}-\d{1,3}(?:-\d{1,3})?$/.test(pathEdition))return null;
+  const version=edition(pathEdition.replace(/-/g,"."));
+  return {product,version,url:officialURL(raw,product,version),product_supported:PRODUCTS.has(product)};
+ }catch{return null}
+}
 function explanationIntent(question,product){
  if(product!=="datawedge")return "technical_question";
  const q=question.trim();
@@ -65,6 +74,22 @@ function withEvidence(plan,evidence=[]){
  const policies=strategies.map(s=>({id:s.id,strategy:s.safe_next_action,status:"provisional_answer_safeguard"}));
  return {...plan,strategies,policies};
 }
+const INSTALLED_QUESTION="What exact software version or build is installed?";
+const TARGET_QUESTION="Which target devices, Android versions, and software configurations are you considering?";
+function versionContext(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("Invalid version context");
+ const kind=raw.kind??"unknown";
+ if(!["unknown","runtime","planning"].includes(kind))throw Error("Invalid version context kind");
+ const reported=clean(raw.reported_installed_version,64,"reported installed version")||null;
+ const target=clean(raw.target_configuration,400,"target configuration")||null;
+ const targetState=raw.target_configuration_state??(kind==="planning"?"undecided":"not_applicable");
+ if(!(kind==="planning"?["undecided","specified","not_needed"]:["not_applicable"]).includes(targetState)||
+    (targetState==="specified")!==!!target||kind==="planning"&&reported)
+  throw Error("Inconsistent installed version or target configuration");
+ if(raw.installed_version_relevant!=null&&typeof raw.installed_version_relevant!=="boolean")throw Error("Invalid installed-version relevance");
+ return {kind,reported_installed_version:reported,target_configuration_state:targetState,target_configuration:target,
+  installed_version_relevant:kind==="runtime"&&raw.installed_version_relevant!==false};
+}
 function prepare(input){
  if(!input||typeof input!=="object"||Array.isArray(input))throw Error("Expected a JSON object");
  const question=clean(input.question,1800,"question",true);
@@ -79,21 +104,34 @@ function prepare(input){
  if(!["plan","evidence","guided","compare"].includes(action))throw Error("Unknown action");
  const supplied=input.source_urls||[];
  if(!Array.isArray(supplied)||supplied.length>2)throw Error("Supply at most two official document URLs");
+ const reviewed=input.version_context==null?null:versionContext(input.version_context);
+ const hint=documentHint(input.document_url_hint);
  const questions=[];
- if(!product)questions.push("Which Zebra software product are you using?");
- if(!version)questions.push("What exact software version or build is installed?");
+ if(!product)questions.push(reviewed?.kind==="planning"?"Which Zebra product would you like to evaluate first?":
+  hint?.product_supported?"Is this question about "+hint.product+", the product named in the linked TechDocs article?":
+  "Which Zebra software product is this question about?");
+ if(reviewed?.installed_version_relevant&&!reviewed.reported_installed_version)questions.push(INSTALLED_QUESTION);
+ if(reviewed?.target_configuration_state==="undecided")questions.push(TARGET_QUESTION);
+ if(!version)questions.push(hint?.product_supported&&(!product||product===hint.product)?
+  "Does the linked TechDocs edition "+hint.version+" apply to this question? Select the edition to use.":
+  "Which TechDocs version (documentation edition) should be used for this question?");
  let sources=[];
  if(product&&version){
   sources=supplied.length?supplied.map(s=>officialURL(s,product,version)):routeSources(question,product,version);
   sources=[...new Set(sources)];
   if(!sources.length)questions.push("Provide the applicable version-specific TechDocs article URL for this task.");
  }
+ const sourceApplicability=reviewed&&sources.length?
+  (input.source_applicability_reviewed===true?"operator_confirmed":"unreviewed"):null;
+ if(sourceApplicability==="unreviewed")questions.push("Confirm that the selected TechDocs articles apply to the reported setup or intended task.");
  return withEvidence({schema:"zebra-answer-plan/v1",case_id:caseId,question,product,version,context,action,
   state:questions.length?"clarification_required":"ready_for_source_retrieval",
   clarification:questions,
   explanation_intent:explanationIntent(question,product),source_urls:sources,source_selection:supplied.length?"user_selected":"limited_topic_router",
+  ...(reviewed?{version_context:reviewed,source_applicability:sourceApplicability}:{}),
+  ...(hint?{document_hint:hint}:{}),
   installed_version_verified:false,global_pattern_validated:false});
 }
 
-return Object.freeze({prepare,withEvidence,officialURL,routeSources,policySelection,explanationIntent,edition,clean,products:[...PRODUCTS]});
+return Object.freeze({prepare,withEvidence,officialURL,documentHint,routeSources,policySelection,explanationIntent,edition,clean,products:[...PRODUCTS]});
 });

@@ -12,7 +12,7 @@ button{cursor:pointer;font-weight:650;border:1px solid #b8cecc;border-radius:7px
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 8px}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #8dc9bf;outline-offset:2px}
 .notice{background:#edf4f4;padding:12px 14px;border-left:4px solid #428c87;margin:12px 0;border-radius:5px}.warning{background:#fff4e3;border-color:#c28a35}.pill{font-size:12px;font-weight:650;border:1px solid #b8cfce;border-radius:12px;padding:3px 9px;display:inline-block}
 .evidence{background:#f7f9fa;border-left:3px solid #a6b6bd;padding:12px;margin:10px 0;overflow-wrap:anywhere}blockquote{margin:7px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap}ul{padding-left:20px}li{margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:360px;overflow:auto}
-.step{padding:10px 0;border-bottom:1px solid #e0e6e8}.step:last-child{border-bottom:0}.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:400;margin-top:12px}.check input{margin-top:5px}
+.step{padding:10px 0;border-bottom:1px solid #e0e6e8}.step:last-child{border-bottom:0}.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:400;margin-top:12px}.check input{margin-top:5px}.check[hidden]{display:none}
 #status{min-height:22px}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{margin-top:24px;font-size:12px;color:#536873}
 @media(max-width:660px){header div,main{padding:16px}.grid{grid-template-columns:1fr}.box{padding:16px}h1{font-size:27px}}
 
@@ -68,11 +68,17 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <div id="teamNotice" class="notice" hidden></div>
 <label for="question">Developer question</label><textarea id="question">Why might the software scan trigger fail to start scanning in DataWedge 6.8?</textarea>
 <div class="grid"><div><label for="product">Software product</label><select id="product"><option value="">Not specified</option><option value="datawedge" selected>DataWedge</option><option value="ehs">Enterprise Home Screen</option><option value="enterprise-browser">Enterprise Browser</option><option value="emdk-for-android">EMDK for Android</option><option value="stagenow">StageNow</option></select></div>
-<div><label for="version">Applicable documentation edition</label><input id="version" value="6.8" placeholder="e.g. 6.8 (confirm against installed version)"></div></div>
+<div><label for="version">Applicable documentation edition</label><input id="version" value="6.8" placeholder="e.g. 6.8"></div></div>
+<details id="versionDetails"><summary>Installed release or planned target</summary>
+<label for="caseKind">Case context</label><select id="caseKind"><option value="">Choose if known</option><option value="unknown">Context still under review</option><option value="runtime">Existing installation</option><option value="planning">Planning a target configuration</option></select>
+<div id="runtimeFields" hidden><label for="installedRelease">Author-reported installed release</label><input id="installedRelease" maxlength="64"></div>
+<div id="targetFields" hidden><label for="targetConfig">Target devices, Android versions, and software configurations</label><input id="targetConfig" maxlength="400"></div>
+</details>
 <label for="context">Public configuration / observation (optional)</label><textarea id="context" placeholder="What was tried? What result was observed? Do not enter private ticket or customer details."></textarea>
 <label for="sources">Official source URLs (optional; up to two, one per line)</label><textarea id="sources" class="sources" placeholder="Leave blank for limited DataWedge topic routing">https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/</textarea>
 <p class="muted">Automatic routing currently covers a few DataWedge topics. Other topics require the relevant version-specific article. It is not a full TechDocs search engine.</p>
-<details><summary>Import public case handoff</summary><p class="muted">Accepts the team's public case contract, including question and official evidence URLs. Imported text is not treated as verified evidence. Installed version is left blank for confirmation.</p><input id="importFile" type="file" accept=".json,application/json"><p id="importStatus" class="muted"></p></details>
+<label id="applicabilityField" class="check" hidden><input id="applicability" type="checkbox">I reviewed that the selected TechDocs articles apply to this setup or intended task.</label>
+<details><summary>Import public case handoff</summary><p class="muted">Accepts the team's public case contract, including question and official evidence URLs. Imported text is not treated as verified evidence. A matched first-post review can supply reported case context.</p><input id="importFile" type="file" accept=".json,application/json"><p id="importStatus" class="muted"></p></details>
 <details><summary>Import team public case CSV</summary><p class="muted">Question-only intake: never copies a root-cause label or recommended edit into a model question. Case IDs do not prove original-question provenance.</p><div class="actions"><button id="fetchCSV">Load published team CSV</button><input id="csvFile" type="file" accept=".csv,text/csv"></div><p id="csvStatus" class="muted" role="status"></p><label for="csvCase">Select imported public case</label><select id="csvCase" disabled><option value="">No cases loaded</option></select><button id="useCSV" disabled>Use selected question</button><div id="caseOrigin" class="muted"></div></details>
 <label class="check"><input id="consent" type="checkbox">I confirm the question and context contain only public or explicitly approved material. No customer SPRs, credentials or private device data.</label>
 <div class="actions"><button id="plan">Offline guidance · no model</button><button id="evidence">Fetch official excerpts only</button><button id="ask" class="primary">Ask configured model</button><button id="compare">Compare baseline / guided</button></div><p id="status" class="muted" role="status" aria-live="polite"></p>
@@ -86,6 +92,43 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 const $=id=>document.getElementById(id);let access="",last=null,caseId="",csvRows=[],modelEnabled=false;
 let visualState={},visualFocus="",visualConfirmed=false,visualApplied="",visualKey="",runEpoch=0,storyController=null,teamHandoff=null;
 let narratedURLs=[],narratedBusy=false;
+let archiveContextPromise=null,documentURLHint="",matchedProduct="",matchedVersionContext=null;
+function archiveContext(){
+ if(location.protocol==="file:")return Promise.resolve(null);
+ archiveContextPromise??=fetch("../analysis/archived-version-context.json")
+  .then(r=>{if(!r.ok)throw Error("Archived context unavailable");return r.json()})
+  .catch(()=>{archiveContextPromise=null;return null});
+ return archiveContextPromise;
+}
+function syncVersionFields(){
+ const kind=$("caseKind").value;
+ $("runtimeFields").hidden=kind!=="runtime";
+ $("targetFields").hidden=kind!=="planning";
+ $("applicabilityField").hidden=!kind;
+}
+function resetVersionFields(){
+ matchedProduct="";matchedVersionContext=null;documentURLHint="";
+ for(const id of ["caseKind","installedRelease","targetConfig"])$(id).value="";
+ $("applicability").checked=false;$("versionDetails").open=false;
+ syncVersionFields();
+}
+function setImportedVersionContext(context){
+ matchedVersionContext=context.version_context;
+ matchedProduct=context.product;
+ documentURLHint=context.document_url_hint;
+ $("caseKind").value=matchedVersionContext.kind;
+ $("installedRelease").value=matchedVersionContext.reported_installed_version||"";
+ $("versionDetails").open=matchedVersionContext.kind!=="unknown";
+ syncVersionFields();
+}
+function currentVersionContext(){
+ const kind=$("caseKind").value;
+ if(!kind)return undefined;
+ return {kind,installed_version_relevant:matchedVersionContext?.installed_version_relevant,
+  reported_installed_version:kind==="runtime"?$("installedRelease").value:undefined,
+  target_configuration:kind==="planning"?$("targetConfig").value:undefined,
+  target_configuration_state:kind==="planning"&&$("targetConfig").value.trim()?"specified":undefined};
+}
 function clearStoryboard(){clearNarrated();if(storyController)storyController.destroy();storyController=null;$("storyOutput").hidden=true;$("mediaOutput").hidden=true;$("mediaOutput").replaceChildren();}
 function clearNarrated(){
  for(const u of narratedURLs)URL.revokeObjectURL(u);
@@ -134,7 +177,8 @@ function removeVisualReport(){
 function resetVisualState(){
  removeVisualReport();visualState={};visualFocus="";visualConfirmed=false;visualKey="";
 }
-function invalidate({keepTeam=false}={}){
+function invalidate({keepTeam=false,clearVersion=false}={}){
+ if(clearVersion)resetVersionFields();
  runEpoch++;last=null;clearStoryboard();resetVisualState();busy(false);if(!keepTeam){teamHandoff=null;$("teamNotice").hidden=true;$("teamNotice").replaceChildren();}
  $("planBox").hidden=true;$("sourceBox").hidden=true;$("answerBox").hidden=true;$("download").hidden=true;
  $("visionOutput").replaceChildren(text("p","Question or context changed. Choose Offline guidance to rebuild the visual explanation.","vision-empty"));
@@ -227,6 +271,11 @@ async function session(){
 function drawPlan(p){
  $("planBox").hidden=false;const out=$("planOutput");out.replaceChildren();
  out.append(text("p",p.state==="clarification_required"?"Ask for missing context before answering.":"Version-specific source route selected; installed version is not independently verified.","pill"));
+ if(p.version_context?.reported_installed_version)out.append(text("p","Reported installed release: "+p.version_context.reported_installed_version,"muted"));
+ if(p.document_hint){
+  out.append(link(p.document_hint.url,"TechDocs reference · "+p.document_hint.product+" "+p.document_hint.version+" (reference only)"));
+  if(!p.document_hint.product_supported)out.append(text("p","This product is outside the planner’s supported scope.","muted"));
+ }
  if(p.clarification?.length)addList(out,p.clarification);
  for(const u of p.source_urls||[]){const row=text("div","","step");row.append(link(u));out.append(row)}
  const head=text("h3","Reusable answer strategies");out.append(head);
@@ -286,7 +335,8 @@ async function run(action){
  const epoch=++runEpoch;busy(true);last=null;clearStoryboard();$("visionOutput").replaceChildren(text("p","Preparing the current evidence map…","vision-empty"));$("planBox").hidden=true;$("sourceBox").hidden=true;$("answerBox").hidden=true;$("download").hidden=true;
  $("status").textContent=action==="plan"?"Preparing offline guidance without network or model…":action==="evidence"?"Fetching official excerpts only. No model call…":"Retrieving version-pinned official sources and requesting configured model inference…";
  try{
-  const input={action,case_id:caseId,question:$("question").value,product:$("product").value,version:$("version").value,context:$("context").value,source_urls:$("sources").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),public_only:$("consent").checked};
+  const input={action,case_id:caseId,question:$("question").value,product:$("product").value,version:$("version").value,context:$("context").value,source_urls:$("sources").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),public_only:$("consent").checked,
+   version_context:currentVersionContext(),document_url_hint:documentURLHint,source_applicability_reviewed:$("applicability").checked};
   if(action==="plan"){
    const initial=ZebraGuidance.prepare(input),packet=ZebraIntake.offlineEvidence(initial);
    const plan=ZebraGuidance.withEvidence(initial,packet.cards);
@@ -303,19 +353,19 @@ async function run(action){
  }catch(e){if(epoch===runEpoch){$("status").textContent=String(e.message).slice(0,300);$("visionOutput").replaceChildren(text("p","No current visual result. Try Offline guidance or correct the input.","vision-empty"))}}finally{if(epoch===runEpoch)busy(false)}
 }
 $("plan").addEventListener("click",()=>run("plan"));$("evidence").addEventListener("click",()=>run("evidence"));$("ask").addEventListener("click",()=>run("guided"));$("compare").addEventListener("click",()=>run("compare"));
-function example(unknown=false){invalidate();caseId="";$("question").value=unknown?"I am not receiving a result from DataWedge after requesting a command. What should I check?":"Why do the DataWedge result-code instructions mention RECEIVE_RESULT while the sample uses SEND_RESULT? Which should I use?";$("product").value="datawedge";$("version").value=unknown?"":"6.8";$("context").value="";$("sources").value=unknown?"":"https://techdocs.zebra.com/datawedge/6-8/guide/api/resultinfo/";$("consent").checked=false;run("plan")}
+function example(unknown=false){invalidate({clearVersion:true});caseId="";$("question").value=unknown?"I am not receiving a result from DataWedge after requesting a command. What should I check?":"Why do the DataWedge result-code instructions mention RECEIVE_RESULT while the sample uses SEND_RESULT? Which should I use?";$("product").value="datawedge";$("version").value=unknown?"":"6.8";$("context").value="";$("sources").value=unknown?"":"https://techdocs.zebra.com/datawedge/6-8/guide/api/resultinfo/";$("consent").checked=false;run("plan")}
 $("loadExample").addEventListener("click",()=>example(false));$("loadUnknown").addEventListener("click",()=>example(true));
 $("loadPrereq").addEventListener("click",()=>{
- invalidate();caseId="";$("question").value="Why might the software scan trigger fail to start scanning in DataWedge 6.8?";$("product").value="datawedge";$("version").value="6.8";$("context").value="";$("sources").value="https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/";$("consent").checked=false;run("plan")
+ invalidate({clearVersion:true});caseId="";$("question").value="Why might the software scan trigger fail to start scanning in DataWedge 6.8?";$("product").value="datawedge";$("version").value="6.8";$("context").value="";$("sources").value="https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/";$("consent").checked=false;run("plan")
 });
 $("loadConcept").addEventListener("click",()=>{
- invalidate();caseId="";$("question").value="What is DataWedge, and how do its profiles handle input, processing and output?";$("product").value="datawedge";$("version").value="15.0";$("context").value="";$("sources").value="https://techdocs.zebra.com/datawedge/15-0/guide/profiles/";$("consent").checked=false;run("plan")
+ invalidate({clearVersion:true});caseId="";$("question").value="What is DataWedge, and how do its profiles handle input, processing and output?";$("product").value="datawedge";$("version").value="15.0";$("context").value="";$("sources").value="https://techdocs.zebra.com/datawedge/15-0/guide/profiles/";$("consent").checked=false;run("plan")
 });
 $("loadConfig").addEventListener("click",()=>{
- invalidate();caseId="";$("question").value="How should PARAM_LIST and PLUGIN_CONFIG be nested in DataWedge 15.0 SET_CONFIG?";$("product").value="datawedge";$("version").value="15.0";$("context").value="";$("sources").value="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/";$("consent").checked=false;run("plan")
+ invalidate({clearVersion:true});caseId="";$("question").value="How should PARAM_LIST and PLUGIN_CONFIG be nested in DataWedge 15.0 SET_CONFIG?";$("product").value="datawedge";$("version").value="15.0";$("context").value="";$("sources").value="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/";$("consent").checked=false;run("plan")
 });
 $("loadEHS").addEventListener("click",()=>{
- invalidate();caseId="";$("question").value="Does hiding the Settings icon in EHS 4.0 restrict Settings access or disable the app?";$("product").value="ehs";$("version").value="4.0";$("context").value="";$("sources").value="";$("consent").checked=false;run("plan")
+ invalidate({clearVersion:true});caseId="";$("question").value="Does hiding the Settings icon in EHS 4.0 restrict Settings access or disable the app?";$("product").value="ehs";$("version").value="4.0";$("context").value="";$("sources").value="";$("consent").checked=false;run("plan")
 });
 function showCSV(csv){
  const result=ZebraIntake.importCSV(csv);csvRows=result.rows;
@@ -326,13 +376,18 @@ function showCSV(csv){
  $("csvStatus").textContent=result.rows.length+" public-ID rows admitted; "+result.skipped_rows+" skipped. "+(result.question_column?"Question column: "+result.question_column+". Origin still needs review.":"No explicit question column; retrieve original question manually.")+" None is declared eligible for blind evaluation.";
 }
 $("csvCase").addEventListener("change",()=>{$("useCSV").disabled=$("csvCase").value===""});
-$("useCSV").addEventListener("click",()=>{
+$("useCSV").addEventListener("click",async()=>{
  const row=csvRows[Number($("csvCase").value)];if(!row||$("csvCase").value==="")return;
- invalidate();caseId=row.id;$("question").value=row.question;$("context").value="";$("version").value="";$("sources").value=row.source_urls.join("\n");$("consent").checked=false;
- const product=row.source_urls.length?new URL(row.source_urls[0]).pathname.split("/")[1]:"";$("product").value=ZebraGuidance.products.includes(product)?product:"";
+ invalidate({clearVersion:true});const epoch=runEpoch;
+ const archive=await archiveContext();
+ if(epoch!==runEpoch)return;
+ const context=ZebraIntake.publicCaseContext(row,archive);
+ caseId=row.id;$("question").value=row.question;$("context").value="";$("version").value="";$("sources").value=ZebraGuidance.documentHint(context.document_url_hint)?.product_supported?context.document_url_hint:"";$("consent").checked=false;
+ $("product").value=context.product;setImportedVersionContext(context);
  const box=$("caseOrigin");box.replaceChildren(text("p",row.question?"Confirm this is the original user question, not an editorial summary.":"Original question missing. Read the linked report and enter the public question yourself."));
  if(row.forum_url){const a=text("a","Open source forum report");a.href=row.forum_url;a.target="_blank";a.rel="noopener noreferrer";box.append(a)}
- $("status").textContent="Loaded "+row.id+"; installed version intentionally unset.";
+ if(!archive)box.append(text("p","First-post context is unavailable here. You can enter the reported context from the original post."));
+ run("plan");
 });
 $("csvFile").addEventListener("change",async()=>{try{const f=$("csvFile").files?.[0];if(!f)return;if(f.size>700000)throw Error("CSV too large");showCSV(await f.text())}catch(e){$("csvStatus").textContent=e.message}});
 $("fetchCSV").addEventListener("click",async()=>{
@@ -344,17 +399,36 @@ $("importFile").addEventListener("change",async()=>{
   if(file.size>1000000)throw Error("Public case handoff too large");const x=JSON.parse(await file.text());
   if(x.inputOrigin!=="public-developer-forum"||typeof x.question!=="string"||typeof x.id!=="string"||!/^ZF-[0-9a-f]{16}$/i.test(x.id))throw Error("Expected a public developer forum ZF case");
   const urls=(Array.isArray(x.evidence)?x.evidence:[]).filter(e=>e?.kind==="official"&&typeof e.url==="string").map(e=>e.url).filter(url=>{try{const u=new URL(url);return u.protocol==="https:"&&u.hostname==="techdocs.zebra.com"&&!u.username&&!u.password&&!u.port&&!u.search}catch{return false}});
-  const product=urls.length?new URL(urls[0]).pathname.split("/")[1]:"";invalidate();caseId=x.id;$("question").value=x.question.slice(0,1800);$("product").value=["datawedge","ehs","enterprise-browser","emdk-for-android","stagenow"].includes(product)?product:"";$("version").value="";$("context").value="";$("sources").value=[...new Set(urls)].slice(0,2).join("\n");$("consent").checked=false;$("importStatus").textContent="Loaded "+caseId+". Confirm installed version and compatible source URLs before running.";
+  invalidate({clearVersion:true});const epoch=runEpoch;
+  const archive=await archiveContext();
+  if(epoch!==runEpoch)return;
+  const context=ZebraIntake.publicCaseContext({id:x.id,forum_url:x.forum_url||x.forumUrl,source_urls:urls},archive);
+  caseId=x.id;$("question").value=x.question.slice(0,1800);$("product").value=context.product;$("version").value="";$("context").value="";$("sources").value=[...new Set(urls)].filter(url=>ZebraGuidance.documentHint(url)?.product_supported).slice(0,2).join("\n");$("consent").checked=false;
+  setImportedVersionContext(context);$("importStatus").textContent="Loaded "+caseId+". Review the documentation hint and select any sources that apply."+
+   (archive?"":" First-post context is unavailable here.");
+  run("plan");
  }catch(e){$("importStatus").textContent=e.message}
 });
 $("download").addEventListener("click",()=>{if(!last)return;const b=new Blob([JSON.stringify(last,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(b),a=document.createElement("a");a.href=url;a.download="zebra-answer-"+(last.run_id||"plan")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-for(const id of ["question","product","version","context","sources"])$(id).addEventListener("input",()=>{if(id==="question")caseId="";const keepTeam=!!teamHandoff&&$("question").value.trim()===teamHandoff.question&&$("context").value.trim()===teamHandoff.context&&$("product").value===teamHandoff.product;invalidate({keepTeam})});
+for(const id of ["question","product","version","context","sources","caseKind","installedRelease","targetConfig","applicability"])$(id).addEventListener("input",()=>{
+ const changedCase=id==="question";
+ const changedProduct=id==="product"&&matchedProduct&&$("product").value!==matchedProduct;
+ if(changedCase){caseId="";$("caseOrigin").replaceChildren()}
+ if(changedProduct){
+  $("installedRelease").value="";matchedVersionContext=null;matchedProduct="";
+ }
+ if(id!=="applicability")$("applicability").checked=false;
+ syncVersionFields();
+ const keepTeam=!!teamHandoff&&$("question").value.trim()===teamHandoff.question&&$("context").value.trim()===teamHandoff.context&&$("product").value===teamHandoff.product;
+ invalidate({keepTeam,clearVersion:changedCase});
+});
 function loadTeamReference(){
  if(!location.search)return false;
  const key=ZebraTeamVisual.keyFromSearch(location.search),packet=ZebraTeamVisual.handoff(key);
  if(!packet){$("teamNotice").hidden=false;$("teamNotice").textContent="No reviewed team reader reference matches this link. Enter a question yourself.";return true}
- invalidate();caseId="";teamHandoff=packet;
+ invalidate({clearVersion:true});caseId="";teamHandoff=packet;
  $("question").value=packet.question;$("product").value=packet.product;$("version").value="";$("sources").value="";$("context").value=packet.context;$("consent").checked=false;
+ setImportedVersionContext({product:packet.product,document_url_hint:"",version_context:{kind:"runtime",reported_installed_version:packet.reported_version}});
  const notice=$("teamNotice");notice.hidden=false;
  notice.append(text("strong","Historical public report · not your device"),text("p","Reported installed version: "+packet.reported_version+". Team document edition: "+packet.reader_document_edition+". Confirm the applicable documentation edition and source; neither has been automatically established for this answer run."));
  const a=text("a","Return to contextual visual companion");a.href="visual-companion.html?reader="+encodeURIComponent(key);notice.append(a);
