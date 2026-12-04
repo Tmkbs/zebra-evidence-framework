@@ -18,10 +18,12 @@ test('exact official paths, fragments not persisted',()=>{
  'https://developer.zebra.com/content/private-thread','chrome://newtab/']) assert.throws(()=>checkSource(bad),bad);
 });
 const manifest=JSON.parse(fs.readFileSync(new URL('../manifest.json',import.meta.url),'utf8'));
-test('no persistent or network permissions',()=>{
+test('no persistent permissions and only loopback guidance access',()=>{
  assert.deepEqual(manifest.permissions,['activeTab','scripting']);
- for(const forbidden of ['host_permissions','optional_host_permissions','content_scripts','background','externally_connectable'])assert.ok(!Object.hasOwn(manifest,forbidden));
- assert.match(manifest.content_security_policy.extension_pages,/connect-src 'none'/);
+ for(const forbidden of ['optional_host_permissions','content_scripts','background','externally_connectable'])assert.ok(!Object.hasOwn(manifest,forbidden));
+ assert.deepEqual(manifest.host_permissions,['http://127.0.0.1/*']);
+ const connect=manifest.content_security_policy.extension_pages.split('; ').find(rule=>rule.startsWith('connect-src'));
+ assert.equal(connect,'connect-src http://127.0.0.1:3000');
 });
 test('preview cannot authorize a different page or iframe',async()=>{
  let calls=0;
