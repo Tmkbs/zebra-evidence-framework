@@ -55,10 +55,13 @@ const PAGES=Object.freeze({
 function configure(env=process.env){
  const port=Number(env.ZEBRA_REVIEW_PORT||3000);
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error("Invalid local port");
+ const extensionId=env.ZEBRA_REVIEW_EXTENSION_ID||"";
+ if(extensionId&&!/^[a-p]{32}$/.test(extensionId))throw Error("Invalid Chrome extension ID");
+ const extensionOrigin=extensionId?"chrome-extension://"+extensionId:"";
  const portable=Model.configure(env,{defaultMode:"campus"});
  if(portable.mode!=="campus"){
   if(portable.mode!=="off")Model.resolve(portable,env);
-  return {...portable,port,passcode:env.AI_REVIEW_ACCESS_TOKEN||crypto.randomBytes(24).toString("hex")};
+  return {...portable,port,extensionOrigin,passcode:env.AI_REVIEW_ACCESS_TOKEN||crypto.randomBytes(24).toString("hex")};
  }
  const base=String(env.AI_BASE_URL||DEFAULT_API).replace(/\/+$/,"");
  const autoDetectPort=["8080","8000"].includes(new URL(base).port);
@@ -78,7 +81,7 @@ function configure(env=process.env){
  env.AI_REVIEW_ACCESS_TOKEN=env.AI_REVIEW_ACCESS_TOKEN||crypto.randomBytes(24).toString("hex");
  const origins=["http://127.0.0.1:"+port,"http://localhost:"+port];
  env.AI_ALLOWED_ORIGINS=[...origins,...String(env.AI_ALLOWED_ORIGINS||"").split(",").filter(Boolean)].join(",");
- return{port,base,model:env.AI_MODEL,mode:"campus",token:portable.token,passcode:env.AI_REVIEW_ACCESS_TOKEN,auto_detect_port:autoDetectPort,auto_select_model:autoSelectModel};
+ return{port,base,extensionOrigin,model:env.AI_MODEL,mode:"campus",token:portable.token,passcode:env.AI_REVIEW_ACCESS_TOKEN,auto_detect_port:autoDetectPort,auto_select_model:autoSelectModel};
 }
 function json(res,status,body){
  res.statusCode=status;
@@ -165,7 +168,9 @@ function buildServer(cfg,request=fetch,generateNarration=localNarration.generate
   }
   if(route==="/api/answer-guidance"){
    if(req.method!=="POST")return json(res,405,{ok:false,error:"POST required"});
-   if(!sameOriginRequest(req,cfg))return json(res,403,{ok:false,error:"Same-origin local guidance only"});
+   const pairedExtension=cfg.extensionOrigin&&req.headers.origin===cfg.extensionOrigin;
+   if(!sameOriginRequest(req,cfg)&&!pairedExtension)
+    return json(res,403,{ok:false,error:"Local guidance requires the review page or a paired extension"});
    const supplied=Buffer.from(String(req.headers["x-review-access"]||"")),expected=Buffer.from(String(cfg.passcode||""));
    if(!expected.length||supplied.length!==expected.length||!crypto.timingSafeEqual(supplied,expected))
     return json(res,401,{ok:false,error:"Local session required"});

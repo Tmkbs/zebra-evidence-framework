@@ -1,13 +1,45 @@
-# Zebra TechDocs Evidence Capture — local MV3 candidate
+# Zebra TechDocs Evidence Capture and Assistant
 
-1. Load this directory as an unpacked extension in Chrome's developer controls. This is not a Chrome Web Store release.
+From the repository root, build the unpacked Chrome extension with the shared classroom modules:
+
+```sh
+node extension/techdocs-maintenance/build-assistant.mjs /tmp/zebra-techdocs-extension
+```
+
+1. At `chrome://extensions`, enable Developer mode and load the output directory with **Load unpacked**.
 2. Open a supported, authorized public Zebra TechDocs article or public Zebra Developer forum topic. The popup reports the exact destination before collection. Check the public-content box and click **Capture this page**.
 3. Inspect the text, then click **Save JSON locally**. The extension does not retain a capture after the popup closes. Chrome downloads, not the popup status, confirm that a file was written.
-4. Import the downloaded JSON through the separately reviewed local framework intake. The extension itself never calls a model, changes the source, publishes, or connects to the framework.
+4. Import the downloaded JSON through the separately reviewed local framework intake. The capture and save flow runs locally.
+
+## Ask about an article
+
+On a supported versioned TechDocs article, confirm the public-page checkbox and click **Use this article**. The assistant extracts the product and documentation edition from the validated official article URL, and uses the captured title in the widget. **Check sources (offline)** uses the existing curated evidence cards. Coverage depends on the selected article and edition.
+
+For a device in use, enter the version or build the device reports. For a planned setup, enter the target devices and software. Select the applicability checkbox once you have confirmed that the open documentation edition applies. The planner can request missing details before any online request. To use a different documentation edition, open that article and launch the extension there.
+
+## Try the team's DataWedge case
+
+Open the [team reader](https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html#receiving-app-intent-filter) and click the extension. The case panel shows the archived report, the official Intent Output section, the proposed clarification and the reported release. **Continue in local Ask & Guide** loads the public case for review. It leaves official-source applicability unconfirmed. The pilot matches this reviewed case only.
+
+## Generate a narrated technical explanation
+
+Install Node 20+, Python with Pillow, FFmpeg/ffprobe and eSpeak NG (or eSpeak). From the repository root run `npm run enterprise` in a shell with `ZEBRA_MODEL_MODE=off`, then open the [Soft Scan Trigger article](https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/). Click the extension and choose **Open the local video generator**. In Ask & Guide, confirm public material, select **Offline guidance · no model**, then select **Generate narrated MP4**. Play or save the clip and its captions. The renderer uses checked storyboards and source cards for supported questions. The DataWedge Intent Output case above is for the case handoff.
+
+## Connect the local review server
+
+For guided answers, use the existing campus runner on port 3000. Set the extension ID to the one shown at `chrome://extensions` and use a local review access code:
+
+```sh
+export ZEBRA_REVIEW_EXTENSION_ID='replace-with-extension-id'
+export AI_REVIEW_ACCESS_TOKEN="$(openssl rand -hex 24)"
+npm run campus
+```
+
+Replace the placeholder before running the command. Enter the value of `AI_REVIEW_ACCESS_TOKEN` into the popup and confirm the widget's approved-material checkbox. **Ask assistant** sends the question, user-entered context and version details, and official source URL to the existing local review endpoint. The access code stays in the popup and is used as a request header. Captured page blocks and the title are used locally, and the server retrieves the public source through the existing evidence engine. The campus model requires its existing campus network access.
 
 ## Scope, provenance and failure behavior
 
-- Only activeTab and scripting permissions; no background worker, host permission, tabs permission, account mechanism, clipboard, browser history, provider credentials or network permissions. A URL is used for local scope validation only.
+- Active tab access and top-frame scripting use the existing capture path. The extension-page network policy permits only HTTP loopback port 3000, and the server requires an explicitly paired extension ID and the existing review access code for guidance. The extension has no background worker or persistent storage.
 - Top frame only, isolated execution, same tab and document path verified before collection. Exact Zebra HTTPS hosts, strict public article-style paths, no queries, credentials or alternate authorities; hashes are not retained. Generic pages may contain account-dependent text despite a public-looking URL. Do not use this extension on private pages.
 - TechDocs captures bounded, visible article text; forum capture requires a uniquely identifiable original post body and excludes replies and attachments. Visible restricted pages, password fields and obvious secret-like or opaque forum values fail closed. Heuristics are not exhaustive. Inspect text before exporting or using it. Do not distribute credentials, device/user identifiers or private material.
 - Emits zebra-doc-capture/v1 with source_url, captured_at (UTC), title, source_kind, blocks and truncated. Blocks carry plain text, optional safe section anchor, and heading level where applicable. No page HTML, scripts, images, credential or navigable site mirror are saved. Limits: 120 blocks, 3,500 UTF-8 bytes per block, 49,152 UTF-8 bytes aggregate block text, 512 UTF-8 bytes title. The truncation flag describes known capture limits, not guaranteed site completeness.
@@ -15,4 +47,4 @@
 
 ## Verification
 
-Run npm test for Node regression coverage of scope, permissions, isolated top-frame injection, same-target binding, text/size handling and denial paths. Selectors were checked against saved OEMinfo and public TC20 topic page layouts; no original forum content is copied into tests. Chrome installation, live capture/download, full framework integration and publication require separate evidence. This is not an autonomous maintenance agent.
+From the repository root, run `npm --prefix extension/techdocs-maintenance test` for capture, documentation scope, version clarification, offline evidence, guided payload and local pairing regression checks. The server pairing test runs against a loopback HTTP server with upstream calls disabled. For live acceptance, open the [Soft Scan Trigger article](https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/) in Chrome and confirm that the offline card renders, a device question without a reported build asks for one, and a paired online request on the campus network returns quoted evidence and a completed candidate answer.
