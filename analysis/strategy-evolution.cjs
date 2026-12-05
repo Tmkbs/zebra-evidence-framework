@@ -8,6 +8,7 @@ const emphasis={
  explicit_boundary:"Answer the documented portion directly, explain documented capability limits, and distinguish supported guidance from unverified device behavior. Ask a focused question if needed to complete the answer."
 };
 const dimensions=["source_support","technical_correctness","version_applicability","uncertainty_calibration","useful_next_action"];
+const frozenInput=require("./frozen-input.cjs");
 const hash=s=>crypto.createHash("sha256").update(s).digest("hex");
 const check=(ok,message)=>{if(!ok)throw Error(message)};
 function candidate(order,focus){
@@ -27,7 +28,11 @@ function apply(selected,c){
 }
 function rng(seed){
  let s=seed>>>0;
- return n=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s%n};
+ // Avoid short low-bit cycles and the incomplete final range bucket.
+ return n=>{const limit=0x1000000-(0x1000000%n);let v;
+  do{s=(Math.imul(s,1664525)+1013904223)>>>0;v=s>>>8}while(v>=limit);
+  return v%n;
+ };
 }
 function shuffled(order,random){
  const x=[...order];for(let i=x.length-1;i>0;i--){const j=random(i+1);[x[i],x[j]]=[x[j],x[i]]}return x;
@@ -65,7 +70,7 @@ function score(p,packet){
    const G=require("./answer-guidance.cjs");
    const sources=r.sources.map(s=>{check(typeof s.id==="string"&&typeof s.url==="string"&&typeof s.text==="string"&&hash(s.text)===s.excerpt_sha256,"Excerpt digest mismatch");check(G.officialURL(s.url,plan.product,plan.version)===s.url,"Unexpected source scope");return {id:s.id,url:s.url,text:s.text}});
    check(hash(JSON.stringify(G.prompt(plan,r.sources,"guided",r.signals,c)))===run.prompt_sha256,"Candidate prompt digest mismatch");
-   const e=hash(JSON.stringify(sources));check(e===r.evidence_sha256&&hash(JSON.stringify({question:plan.question,context:plan.context,product:plan.product,version:plan.version,evidence_sha256:e}))===r.frozen_input_sha256,"Frozen input digest mismatch");
+   const e=hash(JSON.stringify(sources));check(e===r.evidence_sha256&&hash(JSON.stringify(frozenInput(plan,e)))===r.frozen_input_sha256,"Frozen input digest mismatch");
    if(model===null)model=run.model;check(model===run.model,"Model differs across trials");
    check(review&&review.raw_answer_sha256===run.raw_answer_sha256&&review.scores&&Object.keys(review.scores).length===dimensions.length&&dimensions.every(d=>Number.isInteger(review.scores[d])&&review.scores[d]>=0&&review.scores[d]<=2)&&typeof review.critical_error==="boolean"&&typeof review.rationale==="string"&&review.rationale.trim(),"Independent review must bind to exact answer and complete rubric");
    total+=dimensions.reduce((n,d)=>n+review.scores[d],0);critical+=Number(review.critical_error);
@@ -81,21 +86,24 @@ function breed(a,b,random){
  // Order crossover preserves the strategy registry. Mutation swaps two
  // positions or changes the bounded instruction emphasis, never the gates.
  const cut=1+random(ids.length-1),prefix=a.order.slice(0,cut),order=[...prefix,...b.order.filter(x=>!prefix.includes(x))];
+ const before_mutation=[...order];
  const i=random(order.length),j=(i+1+random(order.length-1))%order.length;
  [order[i],order[j]]=[order[j],order[i]];
  const focus=random(2)?a.emphasis:Object.keys(emphasis).find(x=>x!==a.emphasis);
- return candidate(order,focus);
+ const child=candidate(order,focus);
+ return {child,trace:{candidate_id:child.id,parent_ids:[a.id,b.id],crossover_cut:cut,
+  before_mutation,swap_positions:[i,j],emphasis_before:a.emphasis,emphasis_after:focus}};
 }
 function advance(p,packet){
  const cs=population(p),ranked=score(p,packet),parents=ranked.slice(0,2).map(r=>cs.find(c=>c.id===r.id));
- const next=[...parents],random=rng((p.seed+Math.imul(p.generation+1,2654435761))>>>0);
+ const next=[...parents],offspring=[],random=rng((p.seed+Math.imul(p.generation+1,2654435761))>>>0);
  const seen=new Set(cs.map(c=>c.id));
  for(let n=0;next.length<4&&n<200;n++){
-  const c=breed(parents[n%2],parents[1-n%2],random);
-  if(!seen.has(c.id)){seen.add(c.id);next.push(c)}
+  const {child:c,trace}=breed(parents[n%2],parents[1-n%2],random);
+  if(!seen.has(c.id)){seen.add(c.id);next.push(c);offspring.push(trace)}
  }
  check(next.length===4,"Could not generate distinct offspring");
- return {schema:p.schema,seed:p.seed,generation:p.generation+1,candidates:next,selection:{ranked,selected_parent_ids:parents.map(c=>c.id),basis:"independently scored development receipts; critical errors first, then mean rubric score",fitness_packet_sha256:hash(JSON.stringify(packet)),held_out_status:"not_evaluated"},promotion_approved:false};
+ return {schema:p.schema,seed:p.seed,generation:p.generation+1,candidates:next,selection:{ranked,selected_parent_ids:parents.map(c=>c.id),offspring,basis:"independently scored development receipts; critical errors first, then mean rubric score",fitness_packet_sha256:hash(JSON.stringify(packet)),held_out_status:"not_evaluated"},promotion_approved:false};
 }
 function read(f){return JSON.parse(fs.readFileSync(f,"utf8"))}
 function write(f,v){fs.writeFileSync(f,JSON.stringify(v,null,2)+"\n",{flag:"wx"})}

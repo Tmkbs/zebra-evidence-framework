@@ -8,6 +8,7 @@ const {extractPage}=require("../api/review.js")._internals;
 const Model=require("./model-provider.cjs");
 const Evolution=require("./strategy-evolution.cjs");
 const {prepare,withEvidence,officialURL,routeSources,clean}=require("../classroom/guidance-planner.js");
+const frozenInput=require("./frozen-input.cjs");
 const hash=s=>crypto.createHash("sha256").update(s).digest("hex");
 function campusBase(cfg){return Model.resolve({...cfg,mode:"campus",model:cfg.model||Model.DEFAULT_MODEL}).base;}
 async function readBounded(res,limit){
@@ -131,8 +132,7 @@ async function run(input,cfg,request=fetch){
  plan=withEvidence(plan,sources);
  const signals=observations(sources);
  const evidence_sha256=hash(JSON.stringify(sources.map(s=>({id:s.id,url:s.url,text:s.text}))));
- const frozen_input_sha256=hash(JSON.stringify({question:plan.question,context:plan.context,product:plan.product,version:plan.version,evidence_sha256,
-  ...(plan.version_context?{version_context:plan.version_context,source_applicability:plan.source_applicability}:{})}));
+ const frozen_input_sha256=hash(JSON.stringify(frozenInput(plan,evidence_sha256)));
  if(plan.action==="evidence")return {ok:true,mode:"evidence_only",plan,sources,signals,evidence_sha256,frozen_input_sha256,model_attempts:0,model_runs_completed:0,device_tested:false,publication_approved:false,quality_improvement_measured:false,note:"Official excerpts retrieved without model inference. Source inspection is not a verified technical answer."};
  const runs=[];
  const modes=plan.action==="compare"?["baseline","guided"]:["guided"];
