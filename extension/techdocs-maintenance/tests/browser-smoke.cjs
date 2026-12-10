@@ -107,7 +107,7 @@ async function main(){
   };
   await until(async()=>await evaluate("document.readyState==='complete'"));
   const pageState=await evaluate("({url:location.href,title:document.title,hasRuntime:typeof chrome!=='undefined'&&!!chrome.runtime,extensionId:typeof chrome!=='undefined'&&chrome.runtime?chrome.runtime.id:null})");
-  assert.equal(pageState.hasRuntime,true,"Chromium did not load the unpacked extension page: "+JSON.stringify(pageState));
+  assert.equal(pageState.hasRuntime,true,"Chromium did not load the unpacked extension page: "+JSON.stringify(pageState)+"; stderr: "+stderr);
   const actualId=pageState.extensionId;
   assert.equal(actualId,extensionId,"Manifest public-key extension ID did not match the paired server origin");
   const payload={
