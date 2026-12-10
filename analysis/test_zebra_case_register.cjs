@@ -115,6 +115,11 @@ test("the browser intake uses the shared r62 adapter and requires origin review 
  const page=require("node:fs").readFileSync(require("node:path").join(__dirname,"../classroom/answer-guidance.html"),"utf8");
  assert.equal(Intake.isZebraCaseRegisterCSV(csv([row()])),true);
  assert.ok(page.includes("ZebraIntake.adaptZebraCaseRegisterCSV(csv)"));
+ assert.ok(page.includes("ZebraIntake.toZebraCaseGuidanceDraft(row)"));
+ assert.ok(page.includes("caseRegisterOriginReviewed=false"));
+ assert.ok(page.includes("caseRegisterOriginReviewed=confirm.checked"));
+ assert.ok(page.includes("Review the linked original forum first post"));
+ assert.ok(page.includes("public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed}"));
  assert.ok(page.includes('csvRows=result.rows.filter(row=>row.source.channel==="public_forum")'));
  assert.ok(page.includes("caseRegisterRecord=row;caseRegisterOriginReviewed=false"));
  assert.ok(page.includes('if(action!=="plan"&&caseRegisterRecord&&!caseRegisterOriginReviewed)'));
