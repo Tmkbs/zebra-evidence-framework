@@ -59,6 +59,7 @@ async function main(){
   const manifest=JSON.parse(fs.readFileSync(manifestPath,"utf8"));
   manifest.key=publicKey.toString("base64");
   fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
+  const expectedId=extensionIdFromPublicKey(publicKey);
   const token="browser-smoke-"+crypto.randomBytes(12).toString("hex");
   child=spawn("xvfb-run",[
    "-a",browser,"--no-sandbox","--disable-dev-shm-usage","--disable-background-networking",
@@ -90,11 +91,12 @@ async function main(){
   };
   await cdp.send("Page.navigate",{url:"chrome://extensions/"});
   await until(async()=>await evaluate("document.readyState==='complete'"));
-  const extensionCards=await until(async()=>evaluate("(()=>{const found=[];const walk=root=>{for(const el of root.querySelectorAll('*')){if(el.tagName.toLowerCase()==='extensions-item'){const shadow=el.shadowRoot;found.push({id:el.getAttribute('id'),text:(shadow?.textContent||el.textContent||'').slice(0,1200)})}if(el.shadowRoot)walk(el.shadowRoot)}};walk(document);return found.filter(x=>/Zebra TechDocs Evidence Capture/i.test(x.text))})()")).catch(async error=>{
+  const allCards=await until(async()=>evaluate("(()=>{const found=[];const walk=root=>{for(const el of root.querySelectorAll('*')){if(el.tagName.toLowerCase()==='extensions-item'){const shadow=el.shadowRoot;found.push({id:el.getAttribute('id'),name:el.getAttribute('name'),text:(shadow?.textContent||el.textContent||'').slice(0,1200)})}if(el.shadowRoot)walk(el.shadowRoot)}};walk(document);return found})()")).catch(async error=>{
    const details=await evaluate("({url:location.href,title:document.title,body:document.body?.innerText?.slice(0,2000)})").catch(()=>null);
    throw Error(error.message+"; chrome://extensions details: "+JSON.stringify(details)+"; stderr: "+stderr);
   });
-  assert.ok(Array.isArray(extensionCards)&&extensionCards.length===1,"Chrome extensions page did not show exactly one Zebra extension: "+JSON.stringify(extensionCards)+"; stderr: "+stderr);
+  const extensionCards=allCards.filter(card=>card.id===expectedId||/Zebra TechDocs Evidence Capture/i.test(card.name||"")||/Zebra TechDocs Evidence Capture/i.test(card.text||""));
+  assert.ok(extensionCards.length===1,"Expected one Zebra extension card. Expected ID: "+expectedId+"; all cards: "+JSON.stringify(allCards)+"; stderr: "+stderr);
   const actualId=extensionCards[0].id;
   assert.match(actualId,/^[a-p]{32}$/,"Could not read the installed Chrome extension ID");
   const extensionOrigin="chrome-extension://"+actualId;
