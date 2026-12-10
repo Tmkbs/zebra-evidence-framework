@@ -88,12 +88,17 @@ function adaptCSV(csv){
  }
  const publicForumCount=rows.filter(r=>r.source.channel==="public_forum").length;
  const historicalExternalCount=rows.filter(r=>r.source.channel==="historical_external_reference").length;
+ const evidenceGroups=new Map();
+ for(const row of rows){const url=row.documentation.evidence_report_url;if(!url)continue;if(!evidenceGroups.has(url))evidenceGroups.set(url,[]);evidenceGroups.get(url).push(row.case_id)}
+ let sharedEvidenceReportGroups=0,casesWithSharedEvidenceReport=0;
+ for(const row of rows){const ids=evidenceGroups.get(row.documentation.evidence_report_url)||[];row.provenance.shared_evidence_report_case_ids=ids.length>1?ids:[];if(ids.length>1){casesWithSharedEvidenceReport++;if(ids[0]===row.case_id)sharedEvidenceReportGroups++}}
  const datasets=[...new Set(rows.map(r=>r.provenance.dataset_version).filter(Boolean))];
  if(datasets.length>1)throw Error("Mixed dataset versions cannot be combined in one register import");
  const invalidUrlRows=rows.filter(r=>Object.values(r.provenance.url_validation).some(valid=>!valid)).length;
  return {schema:"zebra-case-register-adapter/v1",source_dataset:datasets[0]||null,
   rows,counts:{input_rows:parsed.rows.length,adapted_rows:rows.length,unique_case_ids:seen.size,public_forum:publicForumCount,
-   historical_external_reference:historicalExternalCount,invalid_url_rows:invalidUrlRows,answer_eligible:0,evaluation_eligible:0}};
+   historical_external_reference:historicalExternalCount,invalid_url_rows:invalidUrlRows,shared_evidence_report_groups:sharedEvidenceReportGroups,
+   cases_with_shared_evidence_report:casesWithSharedEvidenceReport,answer_eligible:0,evaluation_eligible:0}};
 }
 function toGuidanceDraft(row){
  if(!row||row.schema!=="zebra-public-case/v1")throw Error("Expected an adapted Zebra public case");
