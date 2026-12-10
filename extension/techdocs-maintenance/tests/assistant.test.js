@@ -103,9 +103,9 @@ test('real local server pairs only the configured extension, still requires a to
     headers:{Origin:from,'Sec-Fetch-Site':'cross-site','X-Review-Access':code,'Content-Type':'application/json'},
     body:JSON.stringify({...base,action:'guided',product:'datawedge',version:'6.8',source_urls:[url],
       version_context:{kind:'runtime'}})});
-  assert.equal((await preflight('chrome-extension://'+'p'.repeat(32)).then(r=>r.status),403);
-  assert.equal((await preflight(origin,'POST','content-type,x-review-access,x-admin').then(r=>r.status),403);
-  assert.equal((await preflight(origin,'GET').then(r=>r.status),403);
+  assert.equal(await preflight('chrome-extension://'+'p'.repeat(32)).then(r=>r.status),403);
+  assert.equal(await preflight(origin,'POST','content-type,x-review-access,x-admin').then(r=>r.status),403);
+  assert.equal(await preflight(origin,'GET').then(r=>r.status),403);
   const allowedPreflight=await preflight(origin,'POST','content-type,x-review-access',true);
   assert.equal(allowedPreflight.status,204);
   assert.equal(allowedPreflight.headers.get('access-control-allow-origin'),origin);
