@@ -89,3 +89,12 @@ test("does not misclassify EMDK for Xamarin as EMDK for Android",()=>{
  assert.equal(c.product_hint,"emdk-for-xamarin");
  assert.equal(c.guidance_product_supported,false);
 });
+
+test("reports URL validation and rejects mixed dataset snapshots",()=>{
+ const invalid=Adapter.adaptCSV(csv([row({"Source URL":"http://developer.zebra.com/a"})]));
+ assert.equal(invalid.counts.invalid_url_rows,1);
+ assert.equal(invalid.rows[0].provenance.url_validation.source_url,false);
+ assert.equal(invalid.rows[0].provenance.url_validation.official_techdocs_target,true);
+ const second=row({"Case ID":"ZF-9e956c2e5922f219","Dataset version":"public-table-next"});
+ assert.throws(()=>Adapter.adaptCSV(csv([row(),second])),/Mixed dataset versions/);
+});
