@@ -65,7 +65,7 @@ async function main(){
    "--disable-default-apps","--no-first-run","--no-default-browser-check","--disable-gpu",
    "--remote-debugging-port=0","--user-data-dir="+profile,
    "--disable-extensions-except="+extensionDir,"--load-extension="+extensionDir,
-   "chrome://extensions/"
+   "about:blank"
   ],{stdio:["ignore","ignore","pipe"],detached:process.platform!=="win32"});
   child.stderr.on("data",chunk=>{stderr=(stderr+chunk.toString()).slice(-3000)});
   let launchError;child.once("error",error=>launchError=error);
@@ -78,10 +78,7 @@ async function main(){
    const response=await fetch("http://127.0.0.1:"+port+"/json/list");
    if(!response.ok)return null;
    const list=await response.json();
-   return list.find(target=>target.type==="page"&&target.url.startsWith("chrome://extensions"))||null;
-  }).catch(async error=>{
-   let list=[];try{list=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json()}catch{}
-   throw Error(error.message+"; DevTools targets: "+JSON.stringify(list.map(target=>({type:target.type,url:target.url})))+"; Chromium stderr: "+stderr);
+   return list.find(target=>target.type==="page")||null;
   });
   cdp=await connect(targets.webSocketDebuggerUrl);
   await cdp.send("Page.enable");
@@ -91,8 +88,12 @@ async function main(){
    if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);
    return result.result?.value;
   };
+  await cdp.send("Page.navigate",{url:"chrome://extensions/"});
   await until(async()=>await evaluate("document.readyState==='complete'"));
-  const extensionCards=await until(async()=>evaluate("(()=>{const found=[];const walk=root=>{for(const el of root.querySelectorAll('*')){if(el.tagName.toLowerCase()==='extensions-item'){const shadow=el.shadowRoot;found.push({id:el.getAttribute('id'),text:(shadow?.textContent||el.textContent||'').slice(0,1200)})}if(el.shadowRoot)walk(el.shadowRoot)}};walk(document);return found.filter(x=>/Zebra TechDocs Evidence Capture/i.test(x.text))})()"));
+  const extensionCards=await until(async()=>evaluate("(()=>{const found=[];const walk=root=>{for(const el of root.querySelectorAll('*')){if(el.tagName.toLowerCase()==='extensions-item'){const shadow=el.shadowRoot;found.push({id:el.getAttribute('id'),text:(shadow?.textContent||el.textContent||'').slice(0,1200)})}if(el.shadowRoot)walk(el.shadowRoot)}};walk(document);return found.filter(x=>/Zebra TechDocs Evidence Capture/i.test(x.text))})()")).catch(async error=>{
+   const details=await evaluate("({url:location.href,title:document.title,body:document.body?.innerText?.slice(0,2000)})").catch(()=>null);
+   throw Error(error.message+"; chrome://extensions details: "+JSON.stringify(details)+"; stderr: "+stderr);
+  });
   assert.ok(Array.isArray(extensionCards)&&extensionCards.length===1,"Chrome extensions page did not show exactly one Zebra extension: "+JSON.stringify(extensionCards)+"; stderr: "+stderr);
   const actualId=extensionCards[0].id;
   assert.match(actualId,/^[a-p]{32}$/,"Could not read the installed Chrome extension ID");
