@@ -1,8 +1,8 @@
 # Zebra Forge — Interactive Tech Docs with Conversation and Video
 
 **Current handoff:** [Final delivery package](delivery/README.md)  
-**Engineering branch:** `release/enterprise-portable-20261126`  
-**Review:** [Draft PR #30](https://github.com/Tmkbs/zebra-evidence-framework/pull/30) — not merged
+**Engineering review:** [PR #35 — Chrome extension case integration](https://github.com/Tmkbs/zebra-evidence-framework/pull/35) — draft, not merged.  
+**Previous delivery baseline:** PR #30 and PR #33 were merged on November 28; customer deployment and acceptance remain separate.
 
 ## Customer goal
 
@@ -37,6 +37,7 @@ The two intake channels share one evidence and answer workflow. The current prot
 - [Ask & Guide](classroom/answer-guidance.html): version-scoped answer guidance, evidence retrieval, clarification and baseline/guided comparison.
 - [Embedded assistant example](classroom/embedded-assistant.html): reusable host-page integration example.
 - [Team visual companion](classroom/visual-companion.html?reader=dw62-intent-receiver): read-only handoff from a public team document case.
+- [Chrome extension candidate](extension/techdocs-maintenance/README.md): bounded public TechDocs capture and article-scoped assistant; customer installation and live gateway validation remain pending.
 - [Batch workflow](analysis/BATCH_AUTOMATION.md): offline intake, evidence processing, optional model runs and narrated-video generation.
 - [Offline reproduction](analysis/REPRODUCE_DELIVERY.md): one-command reproduction of the current software/video test package.
 - [Evolutionary strategy experiment](analysis/STRATEGY_EVOLUTION.md): bounded experimental search over existing response strategies; no automatic promotion.
@@ -49,7 +50,23 @@ These are software and annotated-input checks, not live model accuracy results. 
 
 The team's public r62 README reports a 57-row, 19-column case export. The full CSV was not loaded in the cited CI run; do not present 57 as the evaluated denominator.
 
-## Northwestern model and enterprise portability
+## Run the prototype outside Northwestern
+
+With Node 20 or newer, run `npm run enterprise` from the repository root and open [Ask & Guide](http://127.0.0.1:3000/answer-guidance.html). The server binds to loopback. With no model configuration, use the bundled examples to inspect questions, sources and answer guidance. Live generation requires a Zebra-approved model gateway. The public case import can make separate requests for public data.
+
+For live generation, set these values in the environment of the server process:
+
+| Variable | Value |
+| --- | --- |
+| `ZEBRA_MODEL_MODE` | `enterprise` |
+| `ZEBRA_MODEL_APPROVED_ORIGIN` | The HTTPS origin approved by Zebra, without a path or trailing slash |
+| `ZEBRA_MODEL_BASE_URL` | The same origin followed by `/v1` |
+| `ZEBRA_MODEL_NAME` | The model name configured at that gateway |
+| `ZEBRA_MODEL_API_KEY` | Inject through Zebra's secret management if the gateway requires a bearer credential |
+
+Restart with `npm run enterprise`. Open [model status](http://127.0.0.1:3000/api/model-status), then use Ask & Guide to submit a public case and inspect the cited sources and applicability. Record this run from Zebra's environment before treating the live gateway as verified. The enterprise command rejects campus mode even if it was inherited from a previous shell session.
+
+## Northwestern development
 
 The local Northwestern runner reuses Harper's previously documented `http://c3dgx0.cs.northwestern.edu:8080/v1` endpoint first, automatically checks `:8000` as a fallback, reads `/v1/models`, and selects an advertised Qwen/DeepSeek model when no explicit override is set. The smoke test uses `/v1/chat/completions` with a harmless synthetic `READY` prompt; it does not use `/responses`. CI tests this discovery/fallback logic with mocked HTTP responses and remains offline. A live campus request has not been executed from this hosted chat environment.
 
