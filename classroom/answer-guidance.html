@@ -412,17 +412,18 @@ $("importFile").addEventListener("change",async()=>{
 });
 $("download").addEventListener("click",()=>{if(!last)return;const b=new Blob([JSON.stringify(last,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(b),a=document.createElement("a");a.href=url;a.download="zebra-answer-"+(last.run_id||"plan")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 for(const id of ["question","product","version","context","sources","caseKind","installedRelease","targetConfig","applicability"])$(id).addEventListener("input",()=>{
- const changedCase=id==="question"||id==="context";
+ const changedQuestion=id==="question",changedContext=id==="context";
+ const changedCase=changedQuestion||changedContext;
  const changedProduct=id==="product"&&matchedProduct&&$("product").value!==matchedProduct;
  if(changedCase||changedProduct)caseId="";
- if(id==="question")$("caseOrigin").replaceChildren();
+ if(changedQuestion)$("caseOrigin").replaceChildren();
  if(changedProduct){
   $("installedRelease").value="";matchedVersionContext=null;matchedProduct="";
  }
  if(id!=="applicability")$("applicability").checked=false;
  syncVersionFields();
  const keepTeam=!!teamHandoff&&$("question").value.trim()===teamHandoff.question&&$("context").value.trim()===teamHandoff.context&&$("product").value===teamHandoff.product;
- invalidate({keepTeam,clearVersion:changedCase||!!changedProduct});
+ invalidate({keepTeam,clearVersion:changedQuestion||!!changedProduct});
 });
 function loadTeamReference(){
  if(!location.search)return false;
