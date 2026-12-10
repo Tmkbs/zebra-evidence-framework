@@ -1,6 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const E=require("./strategy-evolution.cjs"),G=require("./answer-guidance.cjs"),R=require("./review-pairs.cjs");
+const initializationAudit=require("./audit-strategy-evolution.cjs");
 const hash=s=>crypto.createHash("sha256").update(s).digest("hex");
 const url="https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/";
 // These are deliberately synthetic receipts for software regression tests.
@@ -72,4 +73,16 @@ test("paired-review validator uses the same version-context receipt",()=>{
  assert.equal(R.inspect(row),"");
  r.plan.source_applicability="unreviewed";
  assert.equal(R.inspect(row),"input_digest_mismatch");
+});
+
+test("reproducible initialization coverage audit is part of the regression suite",()=>{
+ const result=initializationAudit.run();
+ assert.equal(result.model_calls,0);
+ assert.equal(result.answer_quality_measured,false);
+ assert.equal(result.possible_random_orders,719);
+ assert.equal(result.possible_random_genomes,1438);
+ for(const range of result.ranges){
+  assert.deepEqual(range.legacy,{orders:179,genomes:179});
+  assert.deepEqual(range.revised,{orders:719,genomes:1438});
+ }
 });
