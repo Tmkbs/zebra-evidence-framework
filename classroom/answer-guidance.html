@@ -343,14 +343,14 @@ async function run(action){
    const initial=ZebraGuidance.prepare(input),packet=ZebraIntake.offlineEvidence(initial);
    const plan=ZebraGuidance.withEvidence(initial,packet.cards);
    last={schema:"zebra-offline-handoff/v1",mode:packet.mode,plan,offline_evidence:packet,model_attempts:0,model_runs_completed:0,device_tested:false,created_at:new Date().toISOString()};
-   if(teamHandoff&&plan.question===teamHandoff.question&&plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;
+   if(caseRegisterRecord&&plan.case_id===caseRegisterRecord.case_id)last.public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed};if(teamHandoff&&plan.question===teamHandoff.question&&plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;
    drawPlan(plan);drawCards(packet);drawVision(last);$("download").hidden=false;
    $("status").textContent=plan.state==="clarification_required"?"Clarification required. No network or model was used.":packet.cards.length?"Version-matched source cards are ready for inspection. No model was used.":"Guidance plan is ready. No matching cached source; retrieve the official article when connected.";
    return;
   }
   const response=await fetch("/api/answer-guidance",{method:"POST",headers:{"Content-Type":"application/json","X-Review-Access":access},body:JSON.stringify(input)});
   const result=await response.json();if(epoch!==runEpoch)return;if(!response.ok||!result.ok)throw Error(result.error||"Guidance request failed");
-  last=result;if(teamHandoff&&result.plan.question===teamHandoff.question&&result.plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;drawPlan(result.plan);drawSources(result);drawAnswers(result);drawVision(result);$("download").hidden=false;
+  last=result;if(caseRegisterRecord&&result.plan?.case_id===caseRegisterRecord.case_id)last.public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed};if(teamHandoff&&result.plan.question===teamHandoff.question&&result.plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;drawPlan(result.plan);drawSources(result);drawAnswers(result);drawVision(result);$("download").hidden=false;
   $("status").textContent=result.mode==="plan_only"?"Clarification required. No model was called.":result.mode==="evidence_only"?"Official excerpts retrieved. No model was called.":result.model_runs_completed?"Model result returned; inspect candidate claims.":"No usable model result returned. Inspect sources or switch to offline guidance.";
  }catch(e){if(epoch===runEpoch){$("status").textContent=String(e.message).slice(0,300);$("visionOutput").replaceChildren(text("p","No current visual result. Try Offline guidance or correct the input.","vision-empty"))}}finally{if(epoch===runEpoch)busy(false)}
 }
