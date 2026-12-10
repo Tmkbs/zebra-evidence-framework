@@ -89,7 +89,7 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <footer>Independent student research prototype. A quoted passage is not a verified technical answer. No device validation, document publication, or measured reduction in support demand is claimed. Model provider is configured on the server.</footer>
 </main><script src="answer-strategies.js"></script><script src="guidance-planner.js"></script><script src="guidance-intake.js"></script><script src="guidance-visual.js"></script><script src="guidance-storyboard.js"></script><script src="guidance-team-bridge.js"></script><script>
 "use strict";
-const $=id=>document.getElementById(id);let access="",last=null,caseId="",csvRows=[],modelEnabled=false;
+const $=id=>document.getElementById(id);let access="",last=null,caseId="",csvRows=[],csvImportKind="legacy",caseRegisterRecord=null,caseRegisterOriginReviewed=false,modelEnabled=false;
 let visualState={},visualFocus="",visualConfirmed=false,visualApplied="",visualKey="",runEpoch=0,storyController=null,teamHandoff=null;
 let narratedURLs=[],narratedBusy=false;
 let archiveContextPromise=null,documentURLHint="",matchedProduct="",matchedVersionContext=null;
@@ -177,9 +177,9 @@ function removeVisualReport(){
 function resetVisualState(){
  removeVisualReport();visualState={};visualFocus="";visualConfirmed=false;visualKey="";
 }
-function invalidate({keepTeam=false,clearVersion=false}={}){
+function invalidate({keepTeam=false,keepCaseRegister=false,clearVersion=false}={}){
  if(clearVersion)resetVersionFields();
- runEpoch++;last=null;clearStoryboard();resetVisualState();busy(false);if(!keepTeam){teamHandoff=null;$("teamNotice").hidden=true;$("teamNotice").replaceChildren();}
+ runEpoch++;last=null;clearStoryboard();resetVisualState();busy(false);if(!keepTeam){teamHandoff=null;$("teamNotice").hidden=true;$("teamNotice").replaceChildren()}if(!keepCaseRegister){caseRegisterRecord=null;caseRegisterOriginReviewed=false;$("caseOrigin").replaceChildren()}
  $("planBox").hidden=true;$("sourceBox").hidden=true;$("answerBox").hidden=true;$("download").hidden=true;
  $("visionOutput").replaceChildren(text("p","Question or context changed. Choose Offline guidance to rebuild the visual explanation.","vision-empty"));
 }
@@ -330,6 +330,7 @@ function drawAnswers(result){
  $("download").hidden=false;
 }
 async function run(action){
+ if(action!=="plan"&&caseRegisterRecord&&!caseRegisterOriginReviewed){$("status").textContent="Review the linked original forum first post and confirm that the question above reflects it before network or model use.";return}
  if(action!=="plan"&&!access)return;
  if(["guided","compare"].includes(action)&&!modelEnabled)return;
  if(action!=="plan"&&!$("consent").checked){$("status").textContent="Confirm public/approved material before the network request.";return}
