@@ -370,12 +370,30 @@ $("loadEHS").addEventListener("click",()=>{
  invalidate({clearVersion:true});caseId="";$("question").value="Does hiding the Settings icon in EHS 4.0 restrict Settings access or disable the app?";$("product").value="ehs";$("version").value="4.0";$("context").value="";$("sources").value="";$("consent").checked=false;run("plan")
 });
 function showCSV(csv){
- const result=ZebraIntake.importCSV(csv);csvRows=result.rows;
+ let result;
+ if(ZebraIntake.isZebraCaseRegisterCSV(csv)){
+  result=ZebraIntake.adaptZebraCaseRegisterCSV(csv);
+  csvRows=result.rows.filter(row=>row.source.channel==="public_forum");
+  csvImportKind="r62";
+ }else{
+  result=ZebraIntake.importCSV(csv);
+  csvRows=result.rows;
+  csvImportKind="legacy";
+ }
  const sel=$("csvCase");sel.replaceChildren(text("option","Choose a public case"));
  sel.firstChild.value="";
- for(let i=0;i<csvRows.length;i++){const row=csvRows[i],o=text("option",row.id+" · "+row.title+(row.question?"":" · original question needed"));o.value=String(i);sel.append(o)}
+ for(let i=0;i<csvRows.length;i++){
+  const row=csvRows[i],id=row.case_id||row.id,title=row.finding?.feature||row.title;
+  const question=row.source?.question??row.question;
+  const needsReview=row.source?.question_status==="requires_original_post_review"||row.question_status==="needs_origin_review"||!question;
+  const o=text("option",id+" · "+title+(needsReview?" · first-post review needed":""));o.value=String(i);sel.append(o)
+ }
  sel.disabled=!csvRows.length;$("useCSV").disabled=true;
- $("csvStatus").textContent=result.rows.length+" public-ID rows admitted; "+result.skipped_rows+" skipped. "+(result.question_column?"Question column: "+result.question_column+". Origin still needs review.":"No explicit question column; retrieve original question manually.")+" None is declared eligible for blind evaluation.";
+ if(csvImportKind==="r62"){
+  $("csvStatus").textContent=csvRows.length+" public-forum cases loaded from "+result.source_dataset+"; "+result.counts.historical_external_reference+" historical external references excluded. Invalid URL rows: "+result.counts.invalid_url_rows+". Shared evidence-report groups: "+result.counts.shared_evidence_report_groups+". Case summaries require original first-post review; no rows are eligible for blind evaluation.";
+ }else{
+  $("csvStatus").textContent=result.rows.length+" public-ID rows admitted; "+result.skipped_rows+" skipped. "+(result.question_column?"Question column: "+result.question_column+". Origin still needs review.":"No explicit question column; retrieve original question manually.")+" None is declared eligible for blind evaluation.";
+ }
 }
 $("csvCase").addEventListener("change",()=>{$("useCSV").disabled=$("csvCase").value===""});
 $("useCSV").addEventListener("click",async()=>{
