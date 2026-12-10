@@ -1,0 +1,52 @@
+# Zhentong Ye's Zebra case-register integration contract
+
+Status: read-only adapter proposal for review. This does not replace the TechDocs practicum, its case register, or its writer workflow.
+
+## Source of truth and current visibility
+
+The currently accessible public project record is the `1235357/zebra-public-site-archive` repository and its linked research portal. It is a public delivery/research archive, not the full private working repository for the practicum. The separate `zebra-techdocs-practicum` source repository is not accessible through the connected GitHub installation, so this contract is based on the public workbook and public portal only. Do not infer that the public archive is the private development source of truth.
+
+The current workbook has 57 rows and 21 columns, with stable IDs such as `ZF-1307bb38010b04a6`. All rows use dataset version `public-table-20261120-r62`. The current review-decision distribution is 3 priority correction candidates, 28 editorial candidates, 8 requiring more evidence, 14 retain/defer decisions, 3 historical references, and 1 action-text correction. These are editorial dispositions, not answer labels or blind evaluation outcomes.
+
+## Field mapping
+
+The adapter in `analysis/zebra-case-register.cjs` preserves all 21 source fields under `raw_register_fields` and exposes a normalized view:
+
+| Public register field | Adapter field | Use |
+| --- | --- | --- |
+| Case ID | `case_id` | Stable cross-system identity; do not mint a replacement ID |
+| Feature / Component | `finding.feature` | Product/component hint only |
+| Documentation Finding | `finding.description` | Writer finding; not a diagnosis |
+| Target TechDocs Page / Section | `documentation.target_url` | Versioned official source candidate |
+| Evidence & Missing Content | `finding.evidence_and_missing_content` | Evidence summary and gap statement |
+| Original draft TechDocs Action | `finding.original_draft_action` | Proposed writer action, not approved |
+| Source type / Source URL / Question | `source` | Public origin and question summary; verbatim-first-post review remains required |
+| Revision URL | `documentation.revision_url` | Side-by-side draft/revision preview, not a revision commit |
+| Evidence / report URL | `documentation.evidence_report_url` | Provenance/report view |
+| Documentation version | `documentation.edition` | Edition of the reviewed document |
+| Problem version | `problem_context.reported_version` | Reported environment string; not independently verified |
+| Coverage / Issue assessment | `finding` | Scope and assessment notes |
+| Revision status / Editorial disposition / Current review decision | `review` | Three distinct review states; do not collapse |
+| Device / model validation | `problem_context.device_validation` | Explicit validation boundary |
+| Dataset version / Projection checked UTC | `provenance` | Dataset and snapshot provenance |
+
+## Important distinctions
+
+1. `documentation.edition` is not `problem_context.reported_version`. Never copy the former into the installed/runtime version field.
+2. The workbook's `Question` field is retained as a case summary. It is not treated as a verbatim original forum first post. The adapter marks `question_status: requires_original_post_review`.
+3. `Revision URL` points to a preview/revision surface. It is not a Git commit, immutable revision ID, or approval receipt.
+4. `Evidence / report URL` is kept separate from the official TechDocs target. It must not be passed to the answer engine as official source evidence.
+5. `Editorial disposition`, `Revision status`, and `Current review decision` remain separate.
+6. The public 21-column register does not currently expose a structured `artifact_acquisition`, `channel`, immutable source-file digest, or revision commit SHA. Those fields cannot be safely invented from free-text evidence notes. A future extension should add explicit artifact receipts: acquisition method, original filename, media type, byte length, SHA-256, source URL, retrieved timestamp, and whether the artifact was opened/parsed.
+7. No row is automatically eligible for answer generation or blind evaluation. A row first becomes an answer-planning draft only after an operator verifies the original first post and confirms the product/version/source applicability.
+
+## Safe handoff
+
+`toGuidanceDraft(case)` preserves the Zebra case ID and documentation URL as a hint but deliberately leaves product, version, official source URLs, and runtime version context unset. The planner therefore remains in clarification/planning mode until a human supplies and confirms the missing facts.
+
+## Ownership boundary
+
+- Zhentong's practicum owns the case register, public research portal, writer revision previews, and its editorial review state.
+- The evidence framework consumes a read-only snapshot and returns answer-planning/evidence-review artifacts keyed by the original `case_id`.
+- It must not write into, overwrite, or publish edits to Zhentong's case register or TechDocs revisions.
+- Cross-case writer checks are hypotheses until independent case families and counterexamples are reviewed. They are not AI answer-accuracy scores.
