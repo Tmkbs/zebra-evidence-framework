@@ -45,6 +45,10 @@ test("does not promote the case summary into a verbatim question or evaluation i
  assert.equal(draft.version_context.kind,"unknown");
  assert.equal(draft.action,"plan");
  assert.deepEqual(draft.source_urls,[]);
+ assert.equal(draft.provenance.source_channel,"public_forum");
+ assert.match(draft.provenance.original_source_url,/developer\\.zebra\\.com/);
+ assert.equal(draft.provenance.revision_reference_type,"mutable_preview_url");
+ assert.equal(draft.provenance.artifact_acquisition_status,"not_recorded_in_public_register");
 });
 test("keeps editorial disposition and current decision separate",()=>{
  const c=Adapter.adaptCSV(csv([row({"Editorial disposition":"Existing documentation; defer edit","Current review decision":"Retain existing guidance; defer edit"})])).rows[0];
