@@ -11,7 +11,13 @@ test("team pilot preserves reader identity and historical reported version separ
  assert.equal(h.version_context.kind,"runtime");assert.equal(h.version_context.reported_installed_version,"6.2.23");
  assert.equal(h.document_url_hint,"https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput");
  assert.deepEqual(h.source_urls,[]);assert.equal(h.official_source_verified,false);
- assert.match(h.archive_url,/922f359fe59e4cce01420af7e234cf016d93171c/);assert.match(h.report_url,/developer\.zebra\.com/);
+ assert.match(h.archive_url,/922f359fe59e4cce01420af7e234cf016d93171c/);assert.match(h.report_url,/developer\\.zebra\\.com/);
+ assert.equal(h.source_snapshot.kind,"archived_public_forum_first_post");
+ assert.equal(h.source_snapshot.archive_blob_sha,"6e5f61f606380955a8354da8d57994da4e1c5431");
+ assert.equal(h.source_snapshot.source_snapshot_sha256,"f77656bcfd53e25bddeab10e082a0f9d45b6ace0e98ad7eea95e5bddefbe375f");
+ assert.match(h.source_snapshot.original_question,/Thoughts\\?/);
+ assert.doesNotMatch(h.source_snapshot.original_question,/There are a few possibilities|Hope that helps/);
+ assert.equal(h.source_snapshot.status,"offline_partial_copy_from_saved_DOM");
 });
 test("strict query contract rejects unknown reader, arbitrary fields and duplicates",()=>{
  assert.equal(T.keyFromSearch("?reader="+k),k);
