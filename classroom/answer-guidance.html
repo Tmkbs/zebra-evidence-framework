@@ -467,7 +467,8 @@ for(const id of ["question","product","version","context","sources","caseKind","
  if(id!=="applicability")$("applicability").checked=false;
  syncVersionFields();
  const keepTeam=!!teamHandoff&&$("question").value.trim()===teamHandoff.question&&$("context").value.trim()===teamHandoff.context&&$("product").value===teamHandoff.product;
- invalidate({keepTeam,clearVersion:changedQuestion||!!changedProduct});
+ const keepCaseRegister=!!caseRegisterRecord&&!changedCase&&!changedProduct;
+  invalidate({keepTeam,keepCaseRegister,clearVersion:changedQuestion||!!changedProduct});
 });
 function loadTeamReference(){
  if(!location.search)return false;
