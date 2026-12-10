@@ -60,3 +60,28 @@ test("drops unsafe or unapproved provenance URLs rather than treating them as ev
  assert.equal(c.documentation.revision_url,"");
  assert.equal(c.documentation.target_url,"");
 });
+
+test("accepts the actual historical Stack Overflow IDs but keeps them outside formal evaluation",()=>{
+ const external=row({
+  "Case ID":"DW-SO-76280041",
+  "Feature / Component":"Soft Scan Trigger · Result Codes",
+  "Source type":"Historical external reference (not in formal evaluation)",
+  "Source URL":"https://stackoverflow.com/questions/76280041/zebra-datawedge-how-to-trigger-a-scan-from-code",
+  "Editorial disposition":"Historical reference",
+  "Current review decision":"Historical only; excluded from formal evaluation"
+ });
+ const out=Adapter.adaptCSV(csv([row(),external]));
+ assert.equal(out.counts.public_forum,1);
+ assert.equal(out.counts.historical_external_reference,1);
+ const c=out.rows[1];
+ assert.equal(c.case_id,"DW-SO-76280041");
+ assert.equal(c.source.channel,"historical_external_reference");
+ assert.equal(c.source.question_status,"historical_reference_not_for_formal_evaluation");
+ assert.equal(c.admission.eligible_for_blind_evaluation,false);
+ assert.throws(()=>Adapter.toGuidanceDraft(c),/cannot enter the Ask & Guide workflow/);
+});
+test("does not misclassify EMDK for Xamarin as EMDK for Android",()=>{
+ const c=Adapter.adaptCSV(csv([row({"Feature / Component":"EMDK for MAUI/Xamarin · Setup"})])).rows[0];
+ assert.equal(c.product_hint,"emdk-for-xamarin");
+ assert.equal(c.guidance_product_supported,false);
+});
