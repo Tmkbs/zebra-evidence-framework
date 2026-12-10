@@ -254,7 +254,7 @@ function drawVision(result,restore=null){
 const local=location.protocol==="http:"&&["127.0.0.1","localhost"].includes(location.hostname);
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=String(value??"");if(cls)e.className=cls;return e};
 function link(url,label){const e=text("a",label||url);try{const u=new URL(url);if(u.protocol==="https:"&&u.hostname==="techdocs.zebra.com"){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
-function publicProjectLink(url,label){const e=text("a",label);try{const u=new URL(url);if(u.protocol==="https:"&&["zebra-techdocs-practicum.vercel.app","github.com"].includes(u.hostname)){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
+function publicProjectLink(url,label){const e=text("a",label);try{const u=new URL(url),allowed=u.protocol==="https:"&&((u.hostname==="zebra-techdocs-practicum.vercel.app"&&u.pathname.startsWith("/document-reader/"))||(u.hostname==="github.com"&&u.pathname.startsWith("/1235357/zebra-public-site-archive/")));if(allowed){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
 function addList(parent,items){const list=document.createElement("ul");for(const item of items||[])list.append(text("li",item));parent.append(list)}
 function busy(value){
  for(const id of ["plan","loadExample","loadUnknown","loadPrereq","loadConfig","loadConcept","loadEHS","question","product","version","context","sources","importFile","csvFile","consent"])$(id).disabled=value;
