@@ -126,6 +126,9 @@ test("the browser intake uses the shared r62 adapter and requires origin review 
  assert.ok(page.includes("public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed}"));
  assert.ok(page.includes('csvRows=result.rows.filter(row=>row.source.channel==="public_forum")'));
  assert.ok(page.includes("caseRegisterRecord=row;caseRegisterOriginReviewed=false"));
+ assert.ok(page.includes('if(id==="product"&&caseRegisterRecord){'));
+ assert.ok(page.includes('if(!caseRegisterSelectedProduct)caseRegisterSelectedProduct=$("product").value;'));
+ assert.ok(page.includes('else if($("product").value!==caseRegisterSelectedProduct)changedProduct=true;'));
  assert.ok(page.includes('if(action!=="plan"&&caseRegisterRecord&&!caseRegisterOriginReviewed)'));
  assert.ok(page.includes("row.documentation.revision_url"));
  assert.ok(page.includes("row.documentation.evidence_report_url"));
