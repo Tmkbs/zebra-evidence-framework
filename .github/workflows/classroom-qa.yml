@@ -25,6 +25,8 @@ jobs:
           node-version: '22'
       - name: Test Chrome extension and paired localhost integration
         run: npm --prefix extension/techdocs-maintenance test
+      - name: Verify real Chromium extension-to-loopback request
+        run: npm --prefix extension/techdocs-maintenance run test:browser
 
   offline-regression:
     runs-on: ubuntu-latest
