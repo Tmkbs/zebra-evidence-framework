@@ -42,7 +42,7 @@ The two intake channels share one evidence and answer workflow. The current prot
 - [Batch workflow](analysis/BATCH_AUTOMATION.md): offline intake, evidence processing, optional model runs and narrated-video generation.
 - [Offline reproduction](analysis/REPRODUCE_DELIVERY.md): one-command reproduction of the current software/video test package.
 - [Evolutionary strategy experiment](analysis/STRATEGY_EVOLUTION.md): bounded experimental search over existing response strategies; no automatic promotion.
-- [Zhentong case-register integration contract](integration/ZHENTONG_CASE_REGISTER_CONTRACT.md) and [read-only adapter](analysis/zebra-case-register.cjs): maps the 57-record public r62 register, preserves original IDs/provenance, and keeps documentation editions separate from reported runtime versions.
+- [Zhentong case-register integration contract](integration/ZHENTONG_CASE_REGISTER_CONTRACT.md) and [shared browser/Node adapter](classroom/guidance-intake.js): maps the 57-record public r62 register, preserves original IDs/provenance, and keeps documentation editions separate from reported runtime versions. The [Node wrapper and tests](analysis/zebra-case-register.cjs) exercise the same implementation.
 
 ## Verified software status
 
