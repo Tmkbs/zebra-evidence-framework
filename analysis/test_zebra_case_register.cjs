@@ -52,7 +52,7 @@ test("keeps editorial disposition and current decision separate",()=>{
 });
 test("rejects duplicate stable IDs and malformed IDs",()=>{
  assert.throws(()=>Adapter.adaptCSV(csv([row(),row()])),/Duplicate Zebra case ID/);
- assert.throws(()=>Adapter.adaptCSV(csv([row({"Case ID":"case-1"})])),/Invalid stable Zebra case ID/);
+ assert.throws(()=>Adapter.adaptCSV(csv([row({"Case ID":"case-1"})])),/Invalid case ID or unsupported source type/);
 });
 test("drops unsafe or unapproved provenance URLs rather than treating them as evidence",()=>{
  const c=Adapter.adaptCSV(csv([row({"Source URL":"http://developer.zebra.com/a","Revision URL":"https://evil.example/x","Target TechDocs Page / Section":"https://techdocs.zebra.com.evil.test/a"})])).rows[0];
