@@ -30,8 +30,12 @@ const COLUMNS=Object.freeze({
 });
 const PRODUCT_HINTS=[
  [/DataWedge/i,"datawedge"],[/StageNow/i,"stagenow"],[/Enterprise Browser/i,"enterprise-browser"],
- [/Enterprise Home Screen|\bEHS\b/i,"ehs"],[/EMDK/i,"emdk-for-android"]
+ [/Enterprise Home Screen|\\bEHS\\b/i,"ehs"],
+ [/EMDK.*(?:MAUI|Xamarin)|(?:MAUI|Xamarin).*EMDK/i,"emdk-for-xamarin"],
+ [/EMDK.*Android|Android.*EMDK/i,"emdk-for-android"],
+ [/\\bRFID\\b/i,"rfid"],[/\\bOEMInfo\\b/i,"oeminfo"],[/\\bMX\\b.*(?:FileMgr|File Manager)/i,"mx"]
 ];
+const GUIDANCE_PRODUCTS=new Set(["datawedge","stagenow","enterprise-browser","ehs","emdk-for-android"]);
 const text=v=>typeof v==="string"?v.trim():"";
 function safeURL(raw,hosts){
  if(!raw)return "";
@@ -81,8 +85,7 @@ function adaptCSV(csv){
     reason:historicalExternal?"Historical external references are explicitly outside the formal evaluation.":"Public register entry is a reviewed case summary, not a verified verbatim first post or a fresh evaluation item."}
   });
  }
- return {schema:"zebra-case-register-adapter/v1",source_dataset:rows[0]?.provenance.dataset_version||null,
-  const publicForumCount=rows.filter(r=>r.source.channel==="public_forum").length;
+ const publicForumCount=rows.filter(r=>r.source.channel==="public_forum").length;
  const historicalExternalCount=rows.filter(r=>r.source.channel==="historical_external_reference").length;
  return {schema:"zebra-case-register-adapter/v1",source_dataset:rows[0]?.provenance.dataset_version||null,
   rows,counts:{input_rows:parsed.rows.length,adapted_rows:rows.length,unique_case_ids:seen.size,public_forum:publicForumCount,
