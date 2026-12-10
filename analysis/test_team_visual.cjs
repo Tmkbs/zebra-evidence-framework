@@ -73,7 +73,8 @@ test("Ask & Guide imports the canonical case ID, runtime context and linked revi
  assert.ok(page.includes('const changedQuestion=id==="question",changedContext=id==="context";'));
  assert.ok(page.includes('const changedCase=changedQuestion||changedContext;'));
  assert.ok(page.includes('if(changedCase||changedProduct)caseId="";'));
- assert.ok(page.includes('invalidate({keepTeam,clearVersion:changedQuestion||!!changedProduct});'));
+ assert.ok(page.includes('const keepCaseRegister=!!caseRegisterRecord&&!changedContext&&!changedProduct;'));
+ assert.ok(page.includes('invalidate({keepTeam,keepCaseRegister,clearVersion:(changedQuestion&&!caseRegisterRecord)||!!changedProduct});'));
  assert.ok(page.includes('u.hostname==="zebra-techdocs-practicum.vercel.app"&&u.pathname.startsWith("/document-reader/")'));
  assert.ok(page.includes('u.hostname==="github.com"&&u.pathname.startsWith("/1235357/zebra-public-site-archive/")'));
  assert.equal(page.includes('caseId="";teamHandoff=packet;'),false);
