@@ -459,16 +459,20 @@ for(const id of ["question","product","version","context","sources","caseKind","
  const changedQuestion=id==="question",changedContext=id==="context";
  const changedCase=changedQuestion||changedContext;
  const changedProduct=id==="product"&&matchedProduct&&$("product").value!==matchedProduct;
- if(changedCase||changedProduct)caseId="";
- if(changedQuestion)$("caseOrigin").replaceChildren();
+ if(changedContext||changedProduct||(changedQuestion&&!caseRegisterRecord))caseId="";
+ if(changedQuestion&&caseRegisterRecord){
+  caseRegisterOriginReviewed=false;
+  const confirm=$("caseOrigin").querySelector('input[type="checkbox"]');if(confirm)confirm.checked=false;
+ }
+ if(changedQuestion&&!caseRegisterRecord)$("caseOrigin").replaceChildren();
  if(changedProduct){
   $("installedRelease").value="";matchedVersionContext=null;matchedProduct="";
  }
  if(id!=="applicability")$("applicability").checked=false;
  syncVersionFields();
  const keepTeam=!!teamHandoff&&$("question").value.trim()===teamHandoff.question&&$("context").value.trim()===teamHandoff.context&&$("product").value===teamHandoff.product;
- const keepCaseRegister=!!caseRegisterRecord&&!changedCase&&!changedProduct;
-  invalidate({keepTeam,keepCaseRegister,clearVersion:changedQuestion||!!changedProduct});
+ const keepCaseRegister=!!caseRegisterRecord&&!changedContext&&!changedProduct;
+ invalidate({keepTeam,keepCaseRegister,clearVersion:(changedQuestion&&!caseRegisterRecord)||!!changedProduct});
 });
 function loadTeamReference(){
  if(!location.search)return false;
