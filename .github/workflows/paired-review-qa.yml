@@ -22,3 +22,5 @@ jobs:
           node-version: '22'
       - name: Review packet integrity and private output tests
         run: node --test analysis/test_review_pairs.cjs
+      - name: Writer evidence balance helper tests
+        run: node --test integration/writer-evidence-balance/family-evidence-balance.test.mjs
