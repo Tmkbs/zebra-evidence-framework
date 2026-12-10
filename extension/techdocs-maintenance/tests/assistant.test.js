@@ -106,6 +106,11 @@ test('real local server pairs only the configured extension, still requires a to
   assert.equal(await preflight('chrome-extension://'+'p'.repeat(32)).then(r=>r.status),403);
   assert.equal(await preflight(origin,'POST','content-type,x-review-access,x-admin').then(r=>r.status),403);
   assert.equal(await preflight(origin,'GET').then(r=>r.status),403);
+  const normalPreflight=await preflight(origin);
+  assert.equal(normalPreflight.status,204);
+  assert.equal(normalPreflight.headers.get('access-control-allow-origin'),origin);
+  assert.equal(normalPreflight.headers.get('access-control-allow-private-network'),null);
+  assert.equal(normalPreflight.headers.get('vary'),'Origin');
   const allowedPreflight=await preflight(origin,'POST','content-type,x-review-access',true);
   assert.equal(allowedPreflight.status,204);
   assert.equal(allowedPreflight.headers.get('access-control-allow-origin'),origin);
@@ -113,9 +118,14 @@ test('real local server pairs only the configured extension, still requires a to
   assert.match(allowedPreflight.headers.get('access-control-allow-headers')||'',/content-type/i);
   assert.match(allowedPreflight.headers.get('access-control-allow-headers')||'',/x-review-access/i);
   assert.equal(allowedPreflight.headers.get('access-control-allow-private-network'),'true');
+  assert.equal(allowedPreflight.headers.get('access-control-allow-credentials'),null);
   assert.equal((await post('chrome-extension://'+'p'.repeat(32),config.passcode)).status,403);
-  assert.equal((await post('https://techdocs.zebra.com',config.passcode)).status,403);
-  assert.equal((await post(origin,'wrong')).status,401);
+  const rejectedOrigin=await post('https://techdocs.zebra.com',config.passcode);
+  assert.equal(rejectedOrigin.status,403);
+  assert.equal(rejectedOrigin.headers.get('access-control-allow-origin'),null);
+  const rejectedToken=await post(origin,'wrong');
+  assert.equal(rejectedToken.status,401);
+  assert.equal(rejectedToken.headers.get('access-control-allow-origin'),origin);
   const accepted=await post(origin,config.passcode);
   assert.equal(accepted.status,200);
   assert.equal(accepted.headers.get('access-control-allow-origin'),origin);
