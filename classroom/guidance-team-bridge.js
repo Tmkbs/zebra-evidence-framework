@@ -12,7 +12,6 @@ const key="dw62-intent-receiver";
 const caseId="ZF-2d4d077ffd880919";
 const datasetVersion="public-table-20261120-r62";
 const forumQuestion="A developer reported that their receiver accepted a separate test broadcast, but did not receive scan output on a TC700K.";
-const originalFirstPost="My datawedge version is 6.2.23 on Android 6.0.1 running on TC700K.\nI have created a profile in DW that should output broadcast intents, but my app never receives them.\nI have tried various combinations of action/category being specified in the intent output:\n- Action Only\n- Action + Category\nMy app is built w/ Xamarin and is programmed to receive the broadcasts via a context registered broadcast receiver. I have verified that my app receives the intents when I broadcast them via ADB.\nThoughts?";
 const sourceSnapshotSha256="f77656bcfd53e25bddeab10e082a0f9d45b6ace0e98ad7eea95e5bddefbe375f";
 const techdocsHint="https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput";
 const revisionUrl="https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html#receiving-app-intent-filter";
@@ -30,7 +29,7 @@ const frozen=Object.freeze({key,case_id:caseId,dataset_version:datasetVersion,ca
  reader_url:reader,revision_url:revisionUrl,evidence_report_url:evidenceReportUrl,techdocs_url_hint:techdocsHint,
  report_url:report,archive_url:archive,release_note_url:release,archive_commit:archiveCommit,archive_blob_sha:"6e5f61f606380955a8354da8d57994da4e1c5431",
  release:"r61",catalog_release_observed:"r62",reported_version:"6.2.23",reader_document_edition:"6.2",product:"datawedge",title,question,context,
- original_first_post:originalFirstPost,source_snapshot_sha256:sourceSnapshotSha256,archive_status:"offline_partial_copy_from_saved_DOM"});
+ source_snapshot_sha256:sourceSnapshotSha256,archive_status:"offline_partial_copy_from_saved_DOM"});
 function get(readerKey){return readerKey===key?{...frozen}:null}
 function keyFromSearch(search){
  if(typeof search!=="string"||search.length>160)return null;
@@ -46,7 +45,7 @@ function handoff(readerKey){
   version_context:{kind:"runtime",reported_installed_version:r.reported_version,installed_version_relevant:true},
   document_url_hint:r.techdocs_url_hint,source_urls:[],action:"plan",public_only:false,
   reader_url:r.reader_url,revision_url:r.revision_url,evidence_report_url:r.evidence_report_url,report_url:r.report_url,archive_url:r.archive_url,
-  source_snapshot:{kind:"archived_public_forum_first_post",original_question:r.original_first_post,status:r.archive_status,
+  source_snapshot:{kind:"archived_public_forum_first_post",original_question_url:r.report_url,question_status:"archived_partial_copy_not_live_verified",status:r.archive_status,
    archive_commit:r.archive_commit,archive_blob_sha:r.archive_blob_sha,source_snapshot_sha256:r.source_snapshot_sha256},
   official_source_verified:false,device_tested:false,model_calls:0};
 }
