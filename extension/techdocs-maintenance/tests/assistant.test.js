@@ -94,15 +94,31 @@ test('real local server pairs only the configured extension, still requires a to
   t.after(()=>new Promise(resolve=>app.close(resolve)));
   config.port=app.address().port;
   const root='http://127.0.0.1:'+config.port;
+  const preflight=(from,method='POST',headers='content-type,x-review-access',privateNetwork=false)=>fetch(root+'/api/answer-guidance',{
+    method:'OPTIONS',
+    headers:{Origin:from,'Sec-Fetch-Site':'cross-site','Access-Control-Request-Method':method,
+      'Access-Control-Request-Headers':headers,...(privateNetwork?{'Access-Control-Request-Private-Network':'true'}:{})}
+  });
   const post=(from,code)=>fetch(root+'/api/answer-guidance',{method:'POST',
     headers:{Origin:from,'Sec-Fetch-Site':'cross-site','X-Review-Access':code,'Content-Type':'application/json'},
     body:JSON.stringify({...base,action:'guided',product:'datawedge',version:'6.8',source_urls:[url],
       version_context:{kind:'runtime'}})});
+  assert.equal((await preflight('chrome-extension://'+'p'.repeat(32)).then(r=>r.status),403);
+  assert.equal((await preflight(origin,'POST','content-type,x-review-access,x-admin').then(r=>r.status),403);
+  assert.equal((await preflight(origin,'GET').then(r=>r.status),403);
+  const allowedPreflight=await preflight(origin,'POST','content-type,x-review-access',true);
+  assert.equal(allowedPreflight.status,204);
+  assert.equal(allowedPreflight.headers.get('access-control-allow-origin'),origin);
+  assert.equal(allowedPreflight.headers.get('access-control-allow-methods'),'POST, OPTIONS');
+  assert.match(allowedPreflight.headers.get('access-control-allow-headers')||'',/content-type/i);
+  assert.match(allowedPreflight.headers.get('access-control-allow-headers')||'',/x-review-access/i);
+  assert.equal(allowedPreflight.headers.get('access-control-allow-private-network'),'true');
   assert.equal((await post('chrome-extension://'+'p'.repeat(32),config.passcode)).status,403);
   assert.equal((await post('https://techdocs.zebra.com',config.passcode)).status,403);
   assert.equal((await post(origin,'wrong')).status,401);
   const accepted=await post(origin,config.passcode);
   assert.equal(accepted.status,200);
+  assert.equal(accepted.headers.get('access-control-allow-origin'),origin);
   assert.equal((await accepted.json()).plan.state,'clarification_required');
   const session=await fetch(root+'/api/session',{headers:{Origin:origin,'Sec-Fetch-Site':'cross-site'}});
   assert.equal(session.status,403);
