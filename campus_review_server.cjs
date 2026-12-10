@@ -167,8 +167,29 @@ function buildServer(cfg,request=fetch,generateNarration=localNarration.generate
    return json(res,200,await campusStatus(cfg,request));
   }
   if(route==="/api/answer-guidance"){
+   const pairedExtension=Boolean(cfg.extensionOrigin&&req.headers.origin===cfg.extensionOrigin);
+   if(req.method==="OPTIONS"){
+    if(!pairedExtension)return json(res,403,{ok:false,error:"Unpaired extension origin"});
+    const requestedMethod=String(req.headers["access-control-request-method"]||"").toUpperCase();
+    const requestedHeaders=String(req.headers["access-control-request-headers"]||"")
+     .split(",").map(value=>value.trim().toLowerCase()).filter(Boolean);
+    const allowedHeaders=new Set(["content-type","x-review-access"]);
+    if(requestedMethod!=="POST"||requestedHeaders.some(header=>!allowedHeaders.has(header)))
+     return json(res,403,{ok:false,error:"Extension preflight is outside the allowed request contract"});
+    res.setHeader("Access-Control-Allow-Origin",cfg.extensionOrigin);
+    res.setHeader("Access-Control-Allow-Methods","POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers","Content-Type, X-Review-Access");
+    res.setHeader("Access-Control-Max-Age","600");
+    res.setHeader("Vary","Origin");
+    if(req.headers["access-control-request-private-network"]==="true")
+     res.setHeader("Access-Control-Allow-Private-Network","true");
+    res.statusCode=204;res.end();return;
+   }
    if(req.method!=="POST")return json(res,405,{ok:false,error:"POST required"});
-   const pairedExtension=cfg.extensionOrigin&&req.headers.origin===cfg.extensionOrigin;
+   if(pairedExtension){
+    res.setHeader("Access-Control-Allow-Origin",cfg.extensionOrigin);
+    res.setHeader("Vary","Origin");
+   }
    if(!sameOriginRequest(req,cfg)&&!pairedExtension)
     return json(res,403,{ok:false,error:"Local guidance requires the review page or a paired extension"});
    const supplied=Buffer.from(String(req.headers["x-review-access"]||"")),expected=Buffer.from(String(cfg.passcode||""));
