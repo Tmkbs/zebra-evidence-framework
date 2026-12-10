@@ -1,5 +1,6 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
+const frozenInput=require("./frozen-input.cjs");
 const hash=s=>crypto.createHash("sha256").update(s).digest("hex");
 function reviewer(hash,flip,nonce=()=>crypto.randomBytes(32).toString("hex")){
  const dims=["source_support","technical_correctness","version_applicability","uncertainty_calibration","useful_next_action"];
@@ -25,7 +26,7 @@ function reviewer(hash,flip,nonce=()=>crypto.randomBytes(32).toString("hex")){
    seen.add(s.id);
   }
   const e=digest(r.sources.map(s=>({id:s.id,url:s.url,text:s.text})));
-  if(e!==r.evidence_sha256||digest({question:p.question,context:p.context,product:p.product,version:p.version,evidence_sha256:e})!==r.frozen_input_sha256)return "input_digest_mismatch";
+  if(e!==r.evidence_sha256||digest(frozenInput(p,e))!==r.frozen_input_sha256)return "input_digest_mismatch";
   if(!Array.isArray(r.runs)||r.runs.length!==2)return "pair_incomplete";
   const a=r.runs.find(x=>x.mode==="baseline"),b=r.runs.find(x=>x.mode==="guided");
   if(!a||!b||!text(a.model)||a.model!==b.model||a.prompt_sha256===b.prompt_sha256||![a,b].every(x=>x.completed===true&&x.model_identity_reported===true&&text(x.raw_answer)&&hash(x.raw_answer)===x.raw_answer_sha256&&/^[a-f0-9]{64}$/.test(x.prompt_sha256)&&text(x.ran_at)))return "response_or_identity_invalid";
