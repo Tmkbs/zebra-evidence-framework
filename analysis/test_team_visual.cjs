@@ -5,8 +5,12 @@ const k=T.defaultReader;
 test("team pilot preserves reader identity and historical reported version separately from article edition",()=>{
  const r=T.get(k),h=T.handoff(k);
  assert.equal(r.key,"dw62-intent-receiver");assert.equal(r.release,"r61");assert.equal(r.catalog_release_observed,"r62");
+ assert.equal(h.case_id,"ZF-2d4d077ffd880919");assert.equal(h.case_dataset_version,"public-table-20261120-r62");
+ assert.equal(h.case_register_question,"A developer reported that their receiver accepted a separate test broadcast, but did not receive scan output on a TC700K.");
  assert.equal(h.reported_version,"6.2.23");assert.equal(h.reader_document_edition,"6.2");assert.equal(h.version,"");
- assert.deepEqual(h.source_urls,[]);assert.equal(h.case_id,"");assert.equal(h.official_source_verified,false);
+ assert.equal(h.version_context.kind,"runtime");assert.equal(h.version_context.reported_installed_version,"6.2.23");
+ assert.equal(h.document_url_hint,"https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput");
+ assert.deepEqual(h.source_urls,[]);assert.equal(h.official_source_verified,false);
  assert.match(h.archive_url,/922f359fe59e4cce01420af7e234cf016d93171c/);assert.match(h.report_url,/developer\.zebra\.com/);
 });
 test("strict query contract rejects unknown reader, arbitrary fields and duplicates",()=>{
@@ -18,7 +22,8 @@ test("handoff remains a historical paraphrase, not a verified case or model inpu
  const h=T.handoff(k),p=P.prepare({...h,action:"plan"});
  assert.equal(h.question_origin,"paraphrased_public_report_not_blind_test");
  assert.equal(p.state,"clarification_required");assert.equal(p.installed_version_verified,false);assert.equal(p.global_pattern_validated,false);
- assert.equal(p.case_id,"");assert.equal(h.model_calls,0);
+ assert.equal(p.case_id,"ZF-2d4d077ffd880919");assert.equal(p.version_context.reported_installed_version,"6.2.23");
+ assert.equal(p.document_hint.version,"6.2");assert.deepEqual(p.source_urls,[]);assert.equal(h.model_calls,0);
 });
 test("two paths retain source types and cannot become a device diagnosis",()=>{
  const map=T.graph(k);
