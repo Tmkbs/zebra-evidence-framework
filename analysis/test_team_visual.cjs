@@ -70,5 +70,7 @@ test("Ask & Guide imports the canonical case ID, runtime context and linked revi
  assert.ok(page.includes("Open marked revision preview"));
  assert.ok(page.includes("Open evidence and provenance report"));
  assert.ok(page.includes("Open pinned original-source archive"));
+ assert.ok(page.includes('u.hostname==="zebra-techdocs-practicum.vercel.app"&&u.pathname.startsWith("/document-reader/")'));
+ assert.ok(page.includes('u.hostname==="github.com"&&u.pathname.startsWith("/1235357/zebra-public-site-archive/")'));
  assert.equal(page.includes('caseId="";teamHandoff=packet;'),false);
 });
