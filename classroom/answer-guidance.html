@@ -89,7 +89,7 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <footer>Independent student research prototype. A quoted passage is not a verified technical answer. No device validation, document publication, or measured reduction in support demand is claimed. Model provider is configured on the server.</footer>
 </main><script src="answer-strategies.js"></script><script src="guidance-planner.js"></script><script src="guidance-intake.js"></script><script src="guidance-visual.js"></script><script src="guidance-storyboard.js"></script><script src="guidance-team-bridge.js"></script><script>
 "use strict";
-const $=id=>document.getElementById(id);let access="",last=null,caseId="",csvRows=[],csvImportKind="legacy",caseRegisterRecord=null,caseRegisterOriginReviewed=false,modelEnabled=false;
+const $=id=>document.getElementById(id);let access="",last=null,caseId="",csvRows=[],csvImportKind="legacy",caseRegisterRecord=null,caseRegisterOriginReviewed=false,caseRegisterSelectedProduct="",modelEnabled=false;
 let visualState={},visualFocus="",visualConfirmed=false,visualApplied="",visualKey="",runEpoch=0,storyController=null,teamHandoff=null;
 let narratedURLs=[],narratedBusy=false;
 let archiveContextPromise=null,documentURLHint="",matchedProduct="",matchedVersionContext=null;
@@ -179,7 +179,7 @@ function resetVisualState(){
 }
 function invalidate({keepTeam=false,keepCaseRegister=false,clearVersion=false}={}){
  if(clearVersion)resetVersionFields();
- runEpoch++;last=null;clearStoryboard();resetVisualState();busy(false);if(!keepTeam){teamHandoff=null;$("teamNotice").hidden=true;$("teamNotice").replaceChildren()}if(!keepCaseRegister){caseRegisterRecord=null;caseRegisterOriginReviewed=false;$("caseOrigin").replaceChildren()}
+ runEpoch++;last=null;clearStoryboard();resetVisualState();busy(false);if(!keepTeam){teamHandoff=null;$("teamNotice").hidden=true;$("teamNotice").replaceChildren()}if(!keepCaseRegister){caseRegisterRecord=null;caseRegisterOriginReviewed=false;caseRegisterSelectedProduct="";$("caseOrigin").replaceChildren()}
  $("planBox").hidden=true;$("sourceBox").hidden=true;$("answerBox").hidden=true;$("download").hidden=true;
  $("visionOutput").replaceChildren(text("p","Question or context changed. Choose Offline guidance to rebuild the visual explanation.","vision-empty"));
 }
@@ -405,7 +405,7 @@ $("useCSV").addEventListener("click",async()=>{
  if(csvImportKind==="r62"){
   const draft=ZebraIntake.toZebraCaseGuidanceDraft(row);
   const context=ZebraIntake.publicCaseContext({id:row.case_id,forum_url:row.source.url,source_urls:row.documentation.target_url?[row.documentation.target_url]:[]},archive);
-  caseId=row.case_id;caseRegisterRecord=row;caseRegisterOriginReviewed=false;
+  caseId=row.case_id;caseRegisterRecord=row;caseRegisterOriginReviewed=false;caseRegisterSelectedProduct=$("product").value;
   $("question").value=draft.question;$("context").value="";$("version").value="";$("sources").value="";$("consent").checked=false;
   $("product").value=context.product||"";setImportedVersionContext({product:context.product||"",document_url_hint:draft.document_url_hint||context.document_url_hint||"",version_context:context.version_context||{kind:"unknown"}});
   const box=$("caseOrigin");box.replaceChildren(
@@ -458,7 +458,11 @@ $("download").addEventListener("click",()=>{if(!last)return;const b=new Blob([JS
 for(const id of ["question","product","version","context","sources","caseKind","installedRelease","targetConfig","applicability"])$(id).addEventListener("input",()=>{
  const changedQuestion=id==="question",changedContext=id==="context";
  const changedCase=changedQuestion||changedContext;
- const changedProduct=id==="product"&&matchedProduct&&$("product").value!==matchedProduct;
+ let changedProduct=id==="product"&&matchedProduct&&$("product").value!==matchedProduct;
+ if(id==="product"&&caseRegisterRecord){
+  if(!caseRegisterSelectedProduct)caseRegisterSelectedProduct=$("product").value;
+  else if($("product").value!==caseRegisterSelectedProduct)changedProduct=true;
+ }
  if(changedContext||changedProduct||(changedQuestion&&!caseRegisterRecord))caseId="";
  if(changedQuestion&&caseRegisterRecord){
   caseRegisterOriginReviewed=false;
