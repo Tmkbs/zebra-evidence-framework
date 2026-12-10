@@ -59,7 +59,6 @@ async function main(){
   const manifest=JSON.parse(fs.readFileSync(manifestPath,"utf8"));
   manifest.key=publicKey.toString("base64");
   fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
-  const extensionId=extensionIdFromPublicKey(publicKey),extensionOrigin="chrome-extension://"+extensionId;
   const token="browser-smoke-"+crypto.randomBytes(12).toString("hex");
   child=spawn("xvfb-run",[
    "-a",browser,"--no-sandbox","--disable-dev-shm-usage","--disable-background-networking",
