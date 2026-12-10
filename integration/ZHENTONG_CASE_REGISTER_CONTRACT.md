@@ -42,7 +42,7 @@ The adapter in `analysis/zebra-case-register.cjs` preserves all 21 source fields
 
 ## Existing Team Reader binding
 
-The existing `dw62-intent-receiver` reader key maps to the already registered case `ZF-2d4d077ffd880919` (DataWedge 6.2 · Intent Output). The r62 row's case summary, TechDocs target, revision preview, evidence report, and reported version align with the existing bridge's TC700K / Android 6.0.1 / DataWedge 6.2.23 report. The handoff now carries this canonical ID and dataset version; the reader key remains only a presentation route. For the linked Intent Output case, it also carries the archived first-post excerpt, archive Git blob SHA and embedded source-snapshot SHA-256; the forum reply is excluded. Reported 6.2.23 is runtime context, while the TechDocs 6.2 edition is a separate hint requiring operator confirmation.
+The existing `dw62-intent-receiver` reader key maps to the already registered case `ZF-2d4d077ffd880919` (DataWedge 6.2 · Intent Output). The r62 row's case summary, TechDocs target, revision preview, evidence report, and reported version align with the existing bridge's TC700K / Android 6.0.1 / DataWedge 6.2.23 report. The handoff now carries this canonical ID and dataset version; the reader key remains only a presentation route. For the linked Intent Output case, it also carries the pinned archive URL, archive Git blob SHA and embedded source-snapshot SHA-256 without duplicating the first-post text; the forum reply is excluded. Reported 6.2.23 is runtime context, while the TechDocs 6.2 edition is a separate hint requiring operator confirmation.
 
 ## Safe handoff
 
