@@ -411,6 +411,7 @@ $("useCSV").addEventListener("click",async()=>{
   const box=$("caseOrigin");box.replaceChildren(
    text("p","This is a case-register summary, not a verified verbatim first post. Review the linked original post before network or model use."),
    text("p","Case ID: "+row.case_id+" · Dataset: "+row.provenance.dataset_version),
+   text("p","Product hint: "+(row.product_hint||"not resolved")+" · Ask & Guide support: "+(row.guidance_product_supported?"supported":"not established")),
    text("p","Documentation edition hint: "+(row.documentation.edition||"not recorded")+" · Problem version (unverified): "+(row.problem_context.reported_version||"not recorded")),
    text("p","Revision status: "+row.review.revision_status+" · Editorial disposition: "+row.review.editorial_disposition+" · Current decision: "+row.review.current_decision),
    text("p","Artifact acquisition: "+row.artifact_acquisition.status+" · Device/model validation: "+(row.problem_context.device_validation||"not recorded"))
