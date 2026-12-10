@@ -10,6 +10,8 @@ test("team pilot preserves reader identity and historical reported version separ
  assert.equal(h.reported_version,"6.2.23");assert.equal(h.reader_document_edition,"6.2");assert.equal(h.version,"");
  assert.equal(h.version_context.kind,"runtime");assert.equal(h.version_context.reported_installed_version,"6.2.23");
  assert.equal(h.document_url_hint,"https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput");
+ assert.equal(h.revision_reference_type,"mutable_preview_url");
+ assert.equal(h.revision_commit_sha,null);assert.equal(h.revision_sha256,null);
  assert.deepEqual(h.source_urls,[]);assert.equal(h.official_source_verified,false);
  assert.match(h.archive_url,/922f359fe59e4cce01420af7e234cf016d93171c/);assert.match(h.report_url,/developer\.zebra\.com/);
  assert.equal(h.source_snapshot.kind,"archived_public_forum_first_post");
