@@ -1,7 +1,8 @@
 # Zebra Forge — Interactive Tech Docs with Conversation and Video
 
 **Current handoff:** [Final delivery package](delivery/README.md)  
-**Engineering review:** [PR #35 — Chrome extension case integration](https://github.com/Tmkbs/zebra-evidence-framework/pull/35) — draft, not merged.  
+**Engineering review:** [PR #39 — consolidated Chrome extension integration](https://github.com/Tmkbs/zebra-evidence-framework/pull/39) — draft; automated CI passed, not merged.  
+**Supersedes:** [PR #35](https://github.com/Tmkbs/zebra-evidence-framework/pull/35) and [PR #34](https://github.com/Tmkbs/zebra-evidence-framework/pull/34).  
 **Previous delivery baseline:** PR #30 and PR #33 were merged on November 28; customer deployment and acceptance remain separate.
 
 ## Customer goal
