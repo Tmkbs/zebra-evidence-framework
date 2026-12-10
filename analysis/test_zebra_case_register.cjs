@@ -1,0 +1,62 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const Adapter=require("./zebra-case-register.cjs");
+const Intake=require("../classroom/guidance-intake.js");
+const headers=Object.values(Adapter.COLUMNS);
+function row(overrides={}){
+ const v={
+  "Case ID":"ZF-1307bb38010b04a6","Feature / Component":"StageNow · File Manager",
+  "Documentation Finding":"Target URI wording is inconsistent.","Target TechDocs Page / Section":"https://techdocs.zebra.com/stagenow/5-4/csp/file/#target-uri",
+  "Evidence & Missing Content":"Source vs destination wording.","Original draft TechDocs Action":"Clarify destination URI.",
+  "Source type":"Public forum","Question":"How do I upload a file from device to computer?",
+  "Source URL":"https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer",
+  "Revision URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-filemgr54/index.html#target-uri",
+  "Evidence / report URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-filemgr54/provenance.html",
+  "Documentation version":"StageNow 5.4","Problem version":"Installed StageNow, MX and device versions unknown",
+  "Coverage":"Complete captured article","Issue assessment":"Contradiction; no device outcome established",
+  "Revision status":"Proposed revision; not client-approved","Device / model validation":"Device / model: NOT_RUN",
+  "Dataset version":"public-table-20261120-r62","Projection checked UTC":"2026-11-19",
+  "Editorial disposition":"Priority correction candidate; approval pending","Current review decision":"Review priority correction; approval pending"
+ };
+ Object.assign(v,overrides);
+ return headers.map(h=>v[h]||"");
+}
+function csv(rows){return [headers,...rows].map(r=>r.map(v=>{const s=String(v??"");return /[\",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\n")}
+test("preserves the source case ID, all 21 source fields and version distinctions",()=>{
+ const out=Adapter.adaptCSV(csv([row()]));
+ const c=out.rows[0];
+ assert.equal(c.case_id,"ZF-1307bb38010b04a6");
+ assert.equal(c.product_hint,"stagenow");
+ assert.equal(c.documentation.edition,"StageNow 5.4");
+ assert.match(c.problem_context.reported_version,/versions unknown/);
+ assert.equal(c.problem_context.installed_version_verified,false);
+ assert.equal(c.provenance.dataset_version,"public-table-20261120-r62");
+ assert.equal(c.raw_register_fields["Current review decision"],"Review priority correction; approval pending");
+ assert.equal(out.counts.answer_eligible,0);
+});
+test("does not promote the case summary into a verbatim question or evaluation item",()=>{
+ const c=Adapter.adaptCSV(csv([row()])).rows[0];
+ assert.equal(c.source.question_status,"requires_original_post_review");
+ assert.equal(c.admission.eligible_for_answering,false);
+ assert.equal(c.admission.eligible_for_blind_evaluation,false);
+ const draft=Adapter.toGuidanceDraft(c);
+ assert.equal(draft.product,"");
+ assert.equal(draft.version,"");
+ assert.equal(draft.version_context.kind,"unknown");
+ assert.equal(draft.action,"plan");
+ assert.deepEqual(draft.source_urls,[]);
+});
+test("keeps editorial disposition and current decision separate",()=>{
+ const c=Adapter.adaptCSV(csv([row({"Editorial disposition":"Existing documentation; defer edit","Current review decision":"Retain existing guidance; defer edit"})])).rows[0];
+ assert.notEqual(c.review.editorial_disposition,c.review.current_decision);
+});
+test("rejects duplicate stable IDs and malformed IDs",()=>{
+ assert.throws(()=>Adapter.adaptCSV(csv([row(),row()])),/Duplicate Zebra case ID/);
+ assert.throws(()=>Adapter.adaptCSV(csv([row({"Case ID":"case-1"})])),/Invalid stable Zebra case ID/);
+});
+test("drops unsafe or unapproved provenance URLs rather than treating them as evidence",()=>{
+ const c=Adapter.adaptCSV(csv([row({"Source URL":"http://developer.zebra.com/a","Revision URL":"https://evil.example/x","Target TechDocs Page / Section":"https://techdocs.zebra.com.evil.test/a"})])).rows[0];
+ assert.equal(c.source.url,"");
+ assert.equal(c.documentation.revision_url,"");
+ assert.equal(c.documentation.target_url,"");
+});
