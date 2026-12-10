@@ -30,6 +30,8 @@ The adapter in `analysis/zebra-case-register.cjs` preserves all 21 source fields
 | Device / model validation | `problem_context.device_validation` | Explicit validation boundary |
 | Dataset version / Projection checked UTC | `provenance` | Dataset and snapshot provenance |
 
+The adapter preserves shared evidence/report URLs as shared groups instead of treating each case row as independent corroboration. In the current r62 workbook, one report page is shared by `ZF-00924fd080651624` and `ZF-fbf5a630bfcb9f4f`; the adapter exposes both IDs in `provenance.shared_evidence_report_case_ids`.
+
 ## Important distinctions
 
 1. `documentation.edition` is not `problem_context.reported_version`. Never copy the former into the installed/runtime version field.
