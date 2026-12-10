@@ -26,7 +26,8 @@ const title="Why a successful test broadcast does not establish scan delivery";
 const context="Archived public developer report: TC700K, Android 6.0.1, DataWedge 6.2.23, Xamarin context-registered receiver. The author reported receiving ADB broadcasts, but not DataWedge broadcast intents. These observations have not been independently reproduced.";
 const question="Why can a Xamarin app receive a test broadcast sent through ADB, but not receive the configured DataWedge Intent Output?";
 const frozen=Object.freeze({key,case_id:caseId,dataset_version:datasetVersion,case_register_question:forumQuestion,
- reader_url:reader,revision_url:revisionUrl,evidence_report_url:evidenceReportUrl,techdocs_url_hint:techdocsHint,
+ reader_url:reader,revision_url:revisionUrl,revision_reference_type:"mutable_preview_url",revision_commit_sha:null,revision_sha256:null,
+ evidence_report_url:evidenceReportUrl,techdocs_url_hint:techdocsHint,
  report_url:report,archive_url:archive,release_note_url:release,archive_commit:archiveCommit,archive_blob_sha:"6e5f61f606380955a8354da8d57994da4e1c5431",
  release:"r61",catalog_release_observed:"r62",reported_version:"6.2.23",reader_document_edition:"6.2",product:"datawedge",title,question,context,
  source_snapshot_sha256:sourceSnapshotSha256,archive_status:"offline_partial_copy_from_saved_DOM"});
@@ -44,7 +45,8 @@ function handoff(readerKey){
   context:r.context,reported_version:r.reported_version,reader_document_edition:r.reader_document_edition,version:"",
   version_context:{kind:"runtime",reported_installed_version:r.reported_version,installed_version_relevant:true},
   document_url_hint:r.techdocs_url_hint,source_urls:[],action:"plan",public_only:false,
-  reader_url:r.reader_url,revision_url:r.revision_url,evidence_report_url:r.evidence_report_url,report_url:r.report_url,archive_url:r.archive_url,
+  reader_url:r.reader_url,revision_url:r.revision_url,revision_reference_type:r.revision_reference_type,revision_commit_sha:r.revision_commit_sha,revision_sha256:r.revision_sha256,
+  evidence_report_url:r.evidence_report_url,report_url:r.report_url,archive_url:r.archive_url,
   source_snapshot:{kind:"archived_public_forum_first_post",original_question_url:r.report_url,question_status:"archived_partial_copy_not_live_verified",status:r.archive_status,
    archive_commit:r.archive_commit,archive_blob_sha:r.archive_blob_sha,source_snapshot_sha256:r.source_snapshot_sha256},
   official_source_verified:false,device_tested:false,model_calls:0};
