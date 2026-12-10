@@ -25,9 +25,13 @@ Open the [team reader](https://zebra-techdocs-practicum.vercel.app/document-read
 
 Install Node 20+, Python with Pillow, FFmpeg/ffprobe and eSpeak NG (or eSpeak). From the repository root run `npm run enterprise` in a shell with `ZEBRA_MODEL_MODE=off`, then open the [Soft Scan Trigger article](https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/). Click the extension and choose **Open the local video generator**. In Ask & Guide, confirm public material, select **Offline guidance · no model**, then select **Generate narrated MP4**. Play or save the clip and its captions. The renderer uses checked storyboards and source cards for supported questions. The DataWedge Intent Output case above is for the case handoff.
 
-## Connect the local review server
+## Connect a local review server
 
-For guided answers, use the existing campus runner on port 3000. Set the extension ID to the one shown at `chrome://extensions` and use a local review access code:
+The extension sends guided requests only to `http://127.0.0.1:3000`. The server must be configured with the exact extension ID shown at `chrome://extensions` and a local review access code. The server accepts a browser preflight only from that paired extension and only for the `POST` method and the `Content-Type` and `X-Review-Access` headers; it does not enable wildcard CORS.
+
+### Northwestern development
+
+For campus development, set the extension ID and a local review access code, then start the campus runner:
 
 ```sh
 export ZEBRA_REVIEW_EXTENSION_ID='replace-with-extension-id'
@@ -35,7 +39,26 @@ export AI_REVIEW_ACCESS_TOKEN="$(openssl rand -hex 24)"
 npm run campus
 ```
 
-Replace the placeholder before running the command. Enter the value of `AI_REVIEW_ACCESS_TOKEN` into the popup and confirm the widget's approved-material checkbox. **Ask assistant** sends the question, user-entered context and version details, and official source URL to the existing local review endpoint. The access code stays in the popup and is used as a request header. Captured page blocks and the title are used locally, and the server retrieves the public source through the existing evidence engine. The campus model requires its existing campus network access.
+Replace the extension ID placeholder with the exact value from `chrome://extensions`. Enter the generated `AI_REVIEW_ACCESS_TOKEN` into the popup and confirm the widget's approved-material checkbox. The campus model requires the existing Northwestern network access.
+
+### Zebra-approved enterprise gateway
+
+For a customer-side pilot, use only a gateway and model approved by Zebra. Inject any provider credential through the customer's secret manager; do not place it in source files, extension storage or a committed shell script.
+
+```sh
+export ZEBRA_MODEL_MODE=enterprise
+export ZEBRA_MODEL_APPROVED_ORIGIN='https://approved-gateway.example'
+export ZEBRA_MODEL_BASE_URL='https://approved-gateway.example/v1'
+export ZEBRA_MODEL_NAME='approved-model'
+# Inject ZEBRA_MODEL_API_KEY through approved secret management if required.
+export ZEBRA_REVIEW_EXTENSION_ID='replace-with-extension-id'
+export AI_REVIEW_ACCESS_TOKEN="$(openssl rand -hex 24)"
+npm run enterprise
+```
+
+Replace the example origin, model and extension ID with values approved for the customer's environment. Enter the generated `AI_REVIEW_ACCESS_TOKEN` into the extension popup. A successful local connection is not evidence of gateway authorization, answer accuracy, device validation or customer acceptance.
+
+**Ask assistant** sends the question, user-entered context and version details, and official source URL to the local review endpoint. Captured page blocks and the title are used locally; the server retrieves public source material through the existing evidence engine.
 
 ## Scope, provenance and failure behavior
 
