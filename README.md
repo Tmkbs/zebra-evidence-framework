@@ -50,7 +50,7 @@ At commit `0ad9035227c4d5a543cb88f9d451423fd5ec5577`, GitHub Actions run [#146](
 
 These are software and annotated-input checks, not live model accuracy results. The reproduction recorded zero live model calls, zero validated global patterns, evolutionary fitness NOT RUN, and document-revision/answer-strategy/learning effects NOT MEASURED.
 
-The team's public r62 README reports a 57-row, 19-column case export. The full CSV was not loaded in the cited CI run; do not present 57 as the evaluated denominator.
+The current public r62 case workbook contains 57 records across 21 columns: 54 public-forum cases and three historical Stack Overflow references. A read-only adapter preserves all 57 original IDs and fields; the historical references remain excluded, and no register row is admitted to answer generation or blind evaluation. This is case-register coverage, not an evaluated denominator.
 
 ## Run the prototype outside Northwestern
 
