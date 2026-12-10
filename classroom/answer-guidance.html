@@ -255,6 +255,7 @@ const local=location.protocol==="http:"&&["127.0.0.1","localhost"].includes(loca
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=String(value??"");if(cls)e.className=cls;return e};
 function link(url,label){const e=text("a",label||url);try{const u=new URL(url);if(u.protocol==="https:"&&u.hostname==="techdocs.zebra.com"){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
 function publicProjectLink(url,label){const e=text("a",label);try{const u=new URL(url),allowed=u.protocol==="https:"&&((u.hostname==="zebra-techdocs-practicum.vercel.app"&&u.pathname.startsWith("/document-reader/"))||(u.hostname==="github.com"&&u.pathname.startsWith("/1235357/zebra-public-site-archive/")));if(allowed){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
+function publicForumLink(url,label){const e=text("a",label);try{const u=new URL(url);if(u.protocol==="https:"&&["developer.zebra.com","community.zebra.com"].includes(u.hostname)){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
 function addList(parent,items){const list=document.createElement("ul");for(const item of items||[])list.append(text("li",item));parent.append(list)}
 function busy(value){
  for(const id of ["plan","loadExample","loadUnknown","loadPrereq","loadConfig","loadConcept","loadEHS","question","product","version","context","sources","importFile","csvFile","consent"])$(id).disabled=value;
@@ -401,11 +402,35 @@ $("useCSV").addEventListener("click",async()=>{
  invalidate({clearVersion:true});const epoch=runEpoch;
  const archive=await archiveContext();
  if(epoch!==runEpoch)return;
+ if(csvImportKind==="r62"){
+  const draft=ZebraIntake.toZebraCaseGuidanceDraft(row);
+  const context=ZebraIntake.publicCaseContext({id:row.case_id,forum_url:row.source.url,source_urls:row.documentation.target_url?[row.documentation.target_url]:[]},archive);
+  caseId=row.case_id;caseRegisterRecord=row;caseRegisterOriginReviewed=false;
+  $("question").value=draft.question;$("context").value="";$("version").value="";$("sources").value="";$("consent").checked=false;
+  $("product").value=context.product||"";setImportedVersionContext({product:context.product||"",document_url_hint:draft.document_url_hint||context.document_url_hint||"",version_context:context.version_context||{kind:"unknown"}});
+  const box=$("caseOrigin");box.replaceChildren(
+   text("p","This is a case-register summary, not a verified verbatim first post. Review the linked original post before network or model use."),
+   text("p","Case ID: "+row.case_id+" · Dataset: "+row.provenance.dataset_version),
+   text("p","Documentation edition hint: "+(row.documentation.edition||"not recorded")+" · Problem version (unverified): "+(row.problem_context.reported_version||"not recorded")),
+   text("p","Revision status: "+row.review.revision_status+" · Editorial disposition: "+row.review.editorial_disposition+" · Current decision: "+row.review.current_decision),
+   text("p","Artifact acquisition: "+row.artifact_acquisition.status+" · Device/model validation: "+(row.problem_context.device_validation||"not recorded"))
+  );
+  if(row.source.url)box.append(publicForumLink(row.source.url,"Open original forum post / archived source"));
+  if(row.documentation.target_url)box.append(link(row.documentation.target_url,"Open candidate official TechDocs section"));
+  if(row.documentation.revision_url)box.append(publicProjectLink(row.documentation.revision_url,"Open marked revision preview"));
+  if(row.documentation.evidence_report_url)box.append(publicProjectLink(row.documentation.evidence_report_url,"Open evidence and provenance report"));
+  if(row.provenance.shared_evidence_report_case_ids?.length>1)box.append(text("p","Shared evidence/report page with: "+row.provenance.shared_evidence_report_case_ids.join(", ")+". Do not count this as independent corroboration."));
+  const label=text("label","I checked the linked original first post and confirmed the question above reflects it.","check");
+  const confirm=document.createElement("input");confirm.type="checkbox";confirm.addEventListener("change",()=>{caseRegisterOriginReviewed=confirm.checked});
+  label.prepend(confirm);box.append(label);
+  run("plan");return;
+ }
  const context=ZebraIntake.publicCaseContext(row,archive);
- caseId=row.id;$("question").value=row.question;$("context").value="";$("version").value="";$("sources").value=ZebraGuidance.documentHint(context.document_url_hint)?.product_supported?context.document_url_hint:"";$("consent").checked=false;
+ caseId=row.id;caseRegisterRecord=null;caseRegisterOriginReviewed=false;
+ $("question").value=row.question;$("context").value="";$("version").value="";$("sources").value=ZebraGuidance.documentHint(context.document_url_hint)?.product_supported?context.document_url_hint:"";$("consent").checked=false;
  $("product").value=context.product;setImportedVersionContext(context);
  const box=$("caseOrigin");box.replaceChildren(text("p",row.question?"Confirm this is the original user question, not an editorial summary.":"Original question missing. Read the linked report and enter the public question yourself."));
- if(row.forum_url){const a=text("a","Open source forum report");a.href=row.forum_url;a.target="_blank";a.rel="noopener noreferrer";box.append(a)}
+ if(row.forum_url)box.append(publicForumLink(row.forum_url,"Open source forum report"));
  if(!archive)box.append(text("p","First-post context is unavailable here. You can enter the reported context from the original post."));
  run("plan");
 });
