@@ -30,10 +30,10 @@ const COLUMNS=Object.freeze({
 });
 const PRODUCT_HINTS=[
  [/DataWedge/i,"datawedge"],[/StageNow/i,"stagenow"],[/Enterprise Browser/i,"enterprise-browser"],
- [/Enterprise Home Screen|\\bEHS\\b/i,"ehs"],
+ [/Enterprise Home Screen|\bEHS\b/i,"ehs"],
  [/EMDK.*(?:MAUI|Xamarin)|(?:MAUI|Xamarin).*EMDK/i,"emdk-for-xamarin"],
  [/EMDK.*Android|Android.*EMDK/i,"emdk-for-android"],
- [/\\bRFID\\b/i,"rfid"],[/\\bOEMInfo\\b/i,"oeminfo"],[/\\bMX\\b.*(?:FileMgr|File Manager)/i,"mx"]
+ [/\bRFID\b/i,"rfid"],[/\bOEMInfo\b/i,"oeminfo"],[/\bMX\b.*(?:FileMgr|File Manager)/i,"mx"]
 ];
 const GUIDANCE_PRODUCTS=new Set(["datawedge","stagenow","enterprise-browser","ehs","emdk-for-android"]);
 const text=v=>typeof v==="string"?v.trim():"";
