@@ -110,3 +110,16 @@ test("marks cases sharing an evidence report as one provenance group",()=>{
   ["ZF-1307bb38010b04a6","ZF-9e956c2e5922f219"]
  ]);
 });
+
+test("the browser intake uses the shared r62 adapter and requires origin review before network/model actions",()=>{
+ const page=require("node:fs").readFileSync(require("node:path").join(__dirname,"../classroom/answer-guidance.html"),"utf8");
+ assert.equal(Intake.isZebraCaseRegisterCSV(csv([row()])),true);
+ assert.ok(page.includes("ZebraIntake.adaptZebraCaseRegisterCSV(csv)"));
+ assert.ok(page.includes('csvRows=result.rows.filter(row=>row.source.channel==="public_forum")'));
+ assert.ok(page.includes("caseRegisterRecord=row;caseRegisterOriginReviewed=false"));
+ assert.ok(page.includes('if(action!=="plan"&&caseRegisterRecord&&!caseRegisterOriginReviewed)'));
+ assert.ok(page.includes("row.documentation.revision_url"));
+ assert.ok(page.includes("row.documentation.evidence_report_url"));
+ assert.ok(page.includes("row.review.current_decision"));
+ assert.ok(page.includes("last.public_case_register_reference"));
+});
