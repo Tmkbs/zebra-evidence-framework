@@ -254,6 +254,7 @@ function drawVision(result,restore=null){
 const local=location.protocol==="http:"&&["127.0.0.1","localhost"].includes(location.hostname);
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=String(value??"");if(cls)e.className=cls;return e};
 function link(url,label){const e=text("a",label||url);try{const u=new URL(url);if(u.protocol==="https:"&&u.hostname==="techdocs.zebra.com"){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
+function publicProjectLink(url,label){const e=text("a",label);try{const u=new URL(url);if(u.protocol==="https:"&&["zebra-techdocs-practicum.vercel.app","github.com"].includes(u.hostname)){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
 function addList(parent,items){const list=document.createElement("ul");for(const item of items||[])list.append(text("li",item));parent.append(list)}
 function busy(value){
  for(const id of ["plan","loadExample","loadUnknown","loadPrereq","loadConfig","loadConcept","loadEHS","question","product","version","context","sources","importFile","csvFile","consent"])$(id).disabled=value;
@@ -426,11 +427,17 @@ function loadTeamReference(){
  if(!location.search)return false;
  const key=ZebraTeamVisual.keyFromSearch(location.search),packet=ZebraTeamVisual.handoff(key);
  if(!packet){$("teamNotice").hidden=false;$("teamNotice").textContent="No reviewed team reader reference matches this link. Enter a question yourself.";return true}
- invalidate({clearVersion:true});caseId="";teamHandoff=packet;
+ invalidate({clearVersion:true});caseId=packet.case_id||"";teamHandoff=packet;
  $("question").value=packet.question;$("product").value=packet.product;$("version").value="";$("sources").value="";$("context").value=packet.context;$("consent").checked=false;
- setImportedVersionContext({product:packet.product,document_url_hint:"",version_context:{kind:"runtime",reported_installed_version:packet.reported_version}});
+ setImportedVersionContext({product:packet.product,document_url_hint:packet.document_url_hint||"",version_context:packet.version_context||{kind:"runtime",reported_installed_version:packet.reported_version}});
  const notice=$("teamNotice");notice.hidden=false;
  notice.append(text("strong","Historical public report · not your device"),text("p","Reported installed version: "+packet.reported_version+". Team document edition: "+packet.reader_document_edition+". Confirm the applicable documentation edition and source; neither has been automatically established for this answer run."));
+ notice.append(text("p","Canonical case: "+caseId+" · Dataset: "+packet.case_dataset_version,"muted"));
+ if(packet.case_register_question)notice.append(text("p","Case-register summary: "+packet.case_register_question,"muted"));
+ if(packet.document_url_hint)notice.append(link(packet.document_url_hint,"Open candidate TechDocs edition"));
+ if(packet.revision_url)notice.append(publicProjectLink(packet.revision_url,"Open marked revision preview"));
+ if(packet.evidence_report_url)notice.append(publicProjectLink(packet.evidence_report_url,"Open evidence and provenance report"));
+ if(packet.archive_url)notice.append(publicProjectLink(packet.archive_url,"Open pinned original-source archive"));
  const a=text("a","Return to contextual visual companion");a.href="visual-companion.html?reader="+encodeURIComponent(key);notice.append(a);
  return false;
 }
