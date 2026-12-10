@@ -118,6 +118,10 @@ test("the browser intake uses the shared r62 adapter and requires origin review 
  assert.ok(page.includes("ZebraIntake.toZebraCaseGuidanceDraft(row)"));
  assert.ok(page.includes("caseRegisterOriginReviewed=false"));
  assert.ok(page.includes("caseRegisterOriginReviewed=confirm.checked"));
+ assert.ok(page.includes('if(changedQuestion&&caseRegisterRecord){'));
+ assert.ok(page.includes('caseRegisterOriginReviewed=false;'));
+ assert.ok(page.includes('const keepCaseRegister=!!caseRegisterRecord&&!changedContext&&!changedProduct;'));
+ assert.ok(page.includes('const confirm=$("caseOrigin").querySelector(\'input[type="checkbox"]\');if(confirm)confirm.checked=false;'));
  assert.ok(page.includes("Review the linked original forum first post"));
  assert.ok(page.includes("public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed}"));
  assert.ok(page.includes('csvRows=result.rows.filter(row=>row.source.channel==="public_forum")'));
