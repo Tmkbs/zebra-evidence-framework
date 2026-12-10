@@ -61,3 +61,14 @@ test("browser companion uses same bounded registry and renders through shared st
  assert.doesNotMatch(page,/<(?:iframe|img|video)\b/i);
  for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 });
+
+test("Ask & Guide imports the canonical case ID, runtime context and linked revision provenance",()=>{
+ const page=fs.readFileSync(path.join(__dirname,"../classroom/answer-guidance.html"),"utf8");
+ assert.ok(page.includes('caseId=packet.case_id||"";teamHandoff=packet;'));
+ assert.ok(page.includes('document_url_hint:packet.document_url_hint||""'));
+ assert.ok(page.includes('version_context:packet.version_context||'));
+ assert.ok(page.includes("Open marked revision preview"));
+ assert.ok(page.includes("Open evidence and provenance report"));
+ assert.ok(page.includes("Open pinned original-source archive"));
+ assert.equal(page.includes('caseId="";teamHandoff=packet;'),false);
+});
