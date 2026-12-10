@@ -10,6 +10,16 @@ const guideChecks=`<script>
 (()=>{
  const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
  try{
+  const headers=Object.values(ZebraIntake.ZEBRA_CASE_COLUMNS),q=String.fromCharCode(34);
+  const encode=v=>headers.map(h=>q+String(v[h]||"").replaceAll(q,q+q)+q).join(",");
+  const publicRow={"Case ID":"ZF-1307bb38010b04a6","Feature / Component":"DataWedge · Intent Output","Documentation Finding":"Receiver filter needs review","Target TechDocs Page / Section":"https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput","Evidence & Missing Content":"Version and receiver details","Original draft TechDocs Action":"Clarify setup","Source type":"Public forum","Question":"Why does the receiver not get scan output?","Source URL":"https://developer.zebra.com/content/using-datawedge-intent-output","Revision URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html","Evidence / report URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/provenance.html","Documentation version":"DataWedge 6.2","Problem version":"Reported 6.2.23; not verified","Coverage":"Captured article","Issue assessment":"Candidate","Revision status":"Proposed; not approved","Device / model validation":"NOT_RUN","Dataset version":"public-table-20261120-r62","Projection checked UTC":"2026-11-19","Editorial disposition":"Review candidate","Current review decision":"Hold for review"};
+  const historicalRow={"Case ID":"DW-SO-76280041","Feature / Component":"DataWedge · Historical reference","Source type":"Historical external reference (not in formal evaluation)","Source URL":"https://stackoverflow.com/questions/76280041/example"};
+  const csv=[headers.map(h=>q+h.replaceAll(q,q+q)+q).join(","),encode(publicRow),encode(historicalRow)].join(String.fromCharCode(10));
+  const adapted=ZebraIntake.adaptZebraCaseRegisterCSV(csv);
+  ensure(adapted.counts.public_forum===1&&adapted.counts.historical_external_reference===1,"Browser adapter did not separate public and historical records");
+  ensure(ZebraIntake.toZebraCaseGuidanceDraft(adapted.rows[0]).case_id==="ZF-1307bb38010b04a6","Browser adapter lost canonical case ID");
+  let historicalBlocked=false;try{ZebraIntake.toZebraCaseGuidanceDraft(adapted.rows[1])}catch{historicalBlocked=true}
+  ensure(historicalBlocked,"Historical external reference entered Ask & Guide");
   ensure(last?.plan?.state==="clarification_required","Historical report incorrectly bypassed clarification");
   ensure(last.plan.version===""&&last.plan.source_urls.length===0,"Document edition was inferred");
   ensure(last.team_reader_reference?.reported_version==="6.2.23","Reported version lost");
