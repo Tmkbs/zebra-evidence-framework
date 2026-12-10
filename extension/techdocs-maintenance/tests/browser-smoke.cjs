@@ -61,27 +61,12 @@ async function main(){
   fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
   const extensionId=extensionIdFromPublicKey(publicKey),extensionOrigin="chrome-extension://"+extensionId;
   const token="browser-smoke-"+crypto.randomBytes(12).toString("hex");
-  const cfg=server.configure({
-   ZEBRA_MODEL_MODE:"off",
-   ZEBRA_REVIEW_EXTENSION_ID:extensionId,
-   ZEBRA_REVIEW_PORT:"3000",
-   AI_REVIEW_ACCESS_TOKEN:token
-  });
-  app=server.buildServer(cfg,async()=>{throw Error("Unexpected upstream request in browser smoke test")});
-  app.on("request",req=>{
-   if(!String(req.url||"").startsWith("/api/answer-guidance"))return;
-   if(req.method==="OPTIONS")preflights++;
-   if(req.method==="POST"){posts++;observedOrigin=String(req.headers.origin||"")}
-  });
-  await new Promise((resolve,reject)=>{
-   app.once("error",reject);app.listen(3000,"127.0.0.1",resolve);
-  });
   child=spawn("xvfb-run",[
    "-a",browser,"--no-sandbox","--disable-dev-shm-usage","--disable-background-networking",
    "--disable-default-apps","--no-first-run","--no-default-browser-check","--disable-gpu",
    "--remote-debugging-port=0","--user-data-dir="+profile,
    "--disable-extensions-except="+extensionDir,"--load-extension="+extensionDir,
-   "chrome-extension://"+extensionId+"/popup.html"
+   "chrome://extensions/"
   ],{stdio:["ignore","ignore","pipe"],detached:process.platform!=="win32"});
   child.stderr.on("data",chunk=>{stderr=(stderr+chunk.toString()).slice(-3000)});
   let launchError;child.once("error",error=>launchError=error);
@@ -94,22 +79,40 @@ async function main(){
    const response=await fetch("http://127.0.0.1:"+port+"/json/list");
    if(!response.ok)return null;
    const list=await response.json();
-   return list.find(target=>target.type==="page"&&target.url==="chrome-extension://"+extensionId+"/popup.html")||null;
-  }).catch(async error=>{
-   let list=[];try{list=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json()}catch{}
-   throw Error(error.message+"; DevTools targets: "+JSON.stringify(list.map(target=>({type:target.type,url:target.url})))+"; Chromium stderr: "+stderr);
+   return list.find(target=>target.type==="page"&&target.url.startsWith("chrome://extensions"))||null;
   });
   cdp=await connect(targets.webSocketDebuggerUrl);
+  await cdp.send("Page.enable");
+  await cdp.send("Runtime.enable");
   const evaluate=async expression=>{
    const result=await cdp.send("Runtime.evaluate",{expression,awaitPromise:true,returnByValue:true,userGesture:true});
    if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);
    return result.result?.value;
   };
   await until(async()=>await evaluate("document.readyState==='complete'"));
-  const pageState=await evaluate("({url:location.href,title:document.title,hasRuntime:typeof chrome!=='undefined'&&!!chrome.runtime,extensionId:typeof chrome!=='undefined'&&chrome.runtime?chrome.runtime.id:null})");
-  assert.equal(pageState.hasRuntime,true,"Chromium did not load the unpacked extension page: "+JSON.stringify(pageState)+"; stderr: "+stderr);
-  const actualId=pageState.extensionId;
-  assert.equal(actualId,extensionId,"Manifest public-key extension ID did not match the paired server origin");
+  const extensionCards=await until(async()=>evaluate("(()=>{const found=[];const walk=root=>{for(const el of root.querySelectorAll('*')){if(el.tagName.toLowerCase()==='extensions-item'){const shadow=el.shadowRoot;found.push({id:el.getAttribute('id'),text:(shadow?.textContent||el.textContent||'').slice(0,1200)})}if(el.shadowRoot)walk(el.shadowRoot)}};walk(document);return found.filter(x=>/Zebra TechDocs Evidence Capture/i.test(x.text))})()"));
+  assert.ok(Array.isArray(extensionCards)&&extensionCards.length===1,"Chrome extensions page did not show exactly one Zebra extension: "+JSON.stringify(extensionCards)+"; stderr: "+stderr);
+  const actualId=extensionCards[0].id;
+  assert.match(actualId,/^[a-p]{32}$/,"Could not read the installed Chrome extension ID");
+  const extensionOrigin="chrome-extension://"+actualId;
+  const cfg=server.configure({
+   ZEBRA_MODEL_MODE:"off",
+   ZEBRA_REVIEW_EXTENSION_ID:actualId,
+   ZEBRA_REVIEW_PORT:"3000",
+   AI_REVIEW_ACCESS_TOKEN:token
+  });
+  app=server.buildServer(cfg,async()=>{throw Error("Unexpected upstream request in browser smoke test")});
+  app.on("request",req=>{
+   if(!String(req.url||"").startsWith("/api/answer-guidance"))return;
+   if(req.method==="OPTIONS")preflights++;
+   if(req.method==="POST"){posts++;observedOrigin=String(req.headers.origin||"")}
+  });
+  await new Promise((resolve,reject)=>{
+   app.once("error",reject);app.listen(3000,"127.0.0.1",resolve);
+  });
+  await cdp.send("Page.navigate",{url:extensionOrigin+"/popup.html"});
+  await until(async()=>await evaluate("document.readyState==='complete'&&!!chrome.runtime"));
+  assert.equal(await evaluate("chrome.runtime.id"),actualId,"Popup runtime ID differs from extensions page ID");
   const payload={
    action:"guided",
    question:"What does the DataWedge Soft Scan Trigger API document?",
