@@ -79,6 +79,9 @@ async function main(){
    if(!response.ok)return null;
    const list=await response.json();
    return list.find(target=>target.type==="page"&&target.url.startsWith("chrome://extensions"))||null;
+  }).catch(async error=>{
+   let list=[];try{list=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json()}catch{}
+   throw Error(error.message+"; DevTools targets: "+JSON.stringify(list.map(target=>({type:target.type,url:target.url})))+"; Chromium stderr: "+stderr);
   });
   cdp=await connect(targets.webSocketDebuggerUrl);
   await cdp.send("Page.enable");
