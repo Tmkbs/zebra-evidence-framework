@@ -15,8 +15,9 @@ test("team pilot preserves reader identity and historical reported version separ
  assert.equal(h.source_snapshot.kind,"archived_public_forum_first_post");
  assert.equal(h.source_snapshot.archive_blob_sha,"6e5f61f606380955a8354da8d57994da4e1c5431");
  assert.equal(h.source_snapshot.source_snapshot_sha256,"f77656bcfd53e25bddeab10e082a0f9d45b6ace0e98ad7eea95e5bddefbe375f");
- assert.match(h.source_snapshot.original_question,/Thoughts\?/);
- assert.doesNotMatch(h.source_snapshot.original_question,/There are a few possibilities|Hope that helps/);
+ assert.equal(h.source_snapshot.original_question_url,h.report_url);
+ assert.equal(h.source_snapshot.question_status,"archived_partial_copy_not_live_verified");
+ assert.equal(Object.hasOwn(h.source_snapshot,"original_question"),false);
  assert.equal(h.source_snapshot.status,"offline_partial_copy_from_saved_DOM");
 });
 test("strict query contract rejects unknown reader, arbitrary fields and duplicates",()=>{
