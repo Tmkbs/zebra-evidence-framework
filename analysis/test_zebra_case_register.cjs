@@ -46,7 +46,7 @@ test("does not promote the case summary into a verbatim question or evaluation i
  assert.equal(draft.action,"plan");
  assert.deepEqual(draft.source_urls,[]);
  assert.equal(draft.provenance.source_channel,"public_forum");
- assert.match(draft.provenance.original_source_url,/developer\\.zebra\\.com/);
+ assert.match(draft.provenance.original_source_url,/developer\.zebra\.com/);
  assert.equal(draft.provenance.revision_reference_type,"mutable_preview_url");
  assert.equal(draft.provenance.artifact_acquisition_status,"not_recorded_in_public_register");
 });
