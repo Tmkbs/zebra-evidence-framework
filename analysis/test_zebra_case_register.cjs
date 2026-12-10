@@ -98,3 +98,15 @@ test("reports URL validation and rejects mixed dataset snapshots",()=>{
  const second=row({"Case ID":"ZF-9e956c2e5922f219","Dataset version":"public-table-next"});
  assert.throws(()=>Adapter.adaptCSV(csv([row(),second])),/Mixed dataset versions/);
 });
+
+test("marks cases sharing an evidence report as one provenance group",()=>{
+ const a=row({"Case ID":"ZF-1307bb38010b04a6"});
+ const b=row({"Case ID":"ZF-9e956c2e5922f219","Evidence / report URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-filemgr54/provenance.html"});
+ const out=Adapter.adaptCSV(csv([a,b]));
+ assert.equal(out.counts.shared_evidence_report_groups,1);
+ assert.equal(out.counts.cases_with_shared_evidence_report,2);
+ assert.deepEqual(out.rows.map(x=>x.provenance.shared_evidence_report_case_ids),[
+  ["ZF-1307bb38010b04a6","ZF-9e956c2e5922f219"],
+  ["ZF-1307bb38010b04a6","ZF-9e956c2e5922f219"]
+ ]);
+});
