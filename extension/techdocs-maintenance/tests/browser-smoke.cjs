@@ -11,8 +11,8 @@ const server=require("../../../campus_review_server.cjs");
 const browser=process.env.BROWSER_EXECUTABLE||"google-chrome";
 const root=path.resolve(__dirname,"../../..");
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function extensionIdForPath(dir){
- const digest=crypto.createHash("sha256").update(fs.realpathSync(dir)).digest();
+function extensionIdFromPublicKey(publicKey){
+ const digest=crypto.createHash("sha256").update(publicKey).digest();
  return [...digest.subarray(0,16)].map(byte=>String.fromCharCode(97+(byte>>4),97+(byte&15))).join("");
 }
 async function until(fn,timeout=15000){
@@ -50,7 +50,16 @@ async function main(){
   const build=spawnSync(process.execPath,[path.join(__dirname,"../build-assistant.mjs"),extensionDir],{cwd:root,encoding:"utf8",timeout:15000});
   if(build.error)throw build.error;
   assert.equal(build.status,0,build.stderr||build.stdout);
-  const extensionId=extensionIdForPath(extensionDir),extensionOrigin="chrome-extension://"+extensionId;
+  const {publicKey}=crypto.generateKeyPairSync("rsa",{
+   modulusLength:2048,
+   publicKeyEncoding:{type:"spki",format:"der"},
+   privateKeyEncoding:{type:"pkcs8",format:"pem"}
+  });
+  const manifestPath=path.join(extensionDir,"manifest.json");
+  const manifest=JSON.parse(fs.readFileSync(manifestPath,"utf8"));
+  manifest.key=publicKey.toString("base64");
+  fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\\n");
+  const extensionId=extensionIdFromPublicKey(publicKey),extensionOrigin="chrome-extension://"+extensionId;
   const token="browser-smoke-"+crypto.randomBytes(12).toString("hex");
   const cfg=server.configure({
    ZEBRA_MODEL_MODE:"off",
@@ -93,9 +102,11 @@ async function main(){
    if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);
    return result.result?.value;
   };
-  await until(async()=>await evaluate("document.readyState==='complete'&&!!chrome.runtime"));
-  const actualId=await evaluate("chrome.runtime.id");
-  assert.equal(actualId,extensionId,"Unpacked extension ID did not match the paired server origin");
+  await until(async()=>await evaluate("document.readyState==='complete'"));
+  const pageState=await evaluate("({url:location.href,title:document.title,hasRuntime:typeof chrome!=='undefined'&&!!chrome.runtime,extensionId:typeof chrome!=='undefined'&&chrome.runtime?chrome.runtime.id:null})");
+  assert.equal(pageState.hasRuntime,true,"Chromium did not load the unpacked extension page: "+JSON.stringify(pageState));
+  const actualId=pageState.extensionId;
+  assert.equal(actualId,extensionId,"Manifest public-key extension ID did not match the paired server origin");
   const payload={
    action:"guided",
    question:"What does the DataWedge Soft Scan Trigger API document?",
