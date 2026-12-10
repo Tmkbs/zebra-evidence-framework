@@ -6,7 +6,7 @@ Status: read-only adapter proposal for review. This does not replace the TechDoc
 
 The currently accessible public project record is the `1235357/zebra-public-site-archive` repository and its linked research portal. It is a public delivery/research archive, not the full private working repository for the practicum. The separate `zebra-techdocs-practicum` source repository is not accessible through the connected GitHub installation, so this contract is based on the public workbook and public portal only. Do not infer that the public archive is the private development source of truth.
 
-The current workbook has 57 rows and 21 columns, with stable IDs such as `ZF-1307bb38010b04a6`. All rows use dataset version `public-table-20261120-r62`. The current review-decision distribution is 3 priority correction candidates, 28 editorial candidates, 8 requiring more evidence, 14 retain/defer decisions, 3 historical references, and 1 action-text correction. These are editorial dispositions, not answer labels or blind evaluation outcomes.
+The current workbook has 57 rows and 21 columns: 54 public-forum cases with `ZF-<16 hex>` IDs and 3 historical Stack Overflow references with `DW-SO-<numeric ID>` IDs. All rows use dataset version `public-table-20261120-r62`. The current review-decision distribution is 3 priority correction candidates, 28 editorial candidates, 8 requiring more evidence, 14 retain/defer decisions, 3 historical references, and 1 action-text correction. These are editorial dispositions, not answer labels or blind evaluation outcomes.
 
 ## Field mapping
 
@@ -39,6 +39,10 @@ The adapter in `analysis/zebra-case-register.cjs` preserves all 21 source fields
 5. `Editorial disposition`, `Revision status`, and `Current review decision` remain separate.
 6. The public 21-column register does not currently expose a structured `artifact_acquisition`, `channel`, immutable source-file digest, or revision commit SHA. Those fields cannot be safely invented from free-text evidence notes. A future extension should add explicit artifact receipts: acquisition method, original filename, media type, byte length, SHA-256, source URL, retrieved timestamp, and whether the artifact was opened/parsed.
 7. No row is automatically eligible for answer generation or blind evaluation. A row first becomes an answer-planning draft only after an operator verifies the original first post and confirms the product/version/source applicability.
+
+## Existing Team Reader binding
+
+The existing `dw62-intent-receiver` reader key maps to the already registered case `ZF-2d4d077ffd880919` (DataWedge 6.2 · Intent Output). The r62 row's case summary, TechDocs target, revision preview, evidence report, and reported version align with the existing bridge's TC700K / Android 6.0.1 / DataWedge 6.2.23 report. The handoff now carries this canonical ID and dataset version; the reader key remains only a presentation route. Reported 6.2.23 is runtime context, while the TechDocs 6.2 edition is a separate hint requiring operator confirmation.
 
 ## Safe handoff
 
