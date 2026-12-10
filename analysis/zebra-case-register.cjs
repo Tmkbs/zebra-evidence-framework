@@ -97,8 +97,10 @@ function toGuidanceDraft(row){
  return {case_id:row.case_id,question:row.source.question,context:"",product:"",version:"",
   document_url_hint:row.documentation.target_url||"",version_context:{kind:"unknown"},
   source_urls:[],action:"plan",public_only:false,
-  provenance:{dataset_version:row.provenance.dataset_version,case_id:row.case_id,
-   documentation_edition_hint:row.documentation.edition,reported_problem_version:row.problem_context.reported_version,
+  provenance:{dataset_version:row.provenance.dataset_version,case_id:row.case_id,source_channel:row.source.channel,
+   original_source_url:row.source.url,documentation_edition_hint:row.documentation.edition,reported_problem_version:row.problem_context.reported_version,
+   revision_preview_url:row.documentation.revision_url,revision_reference_type:row.documentation.revision_reference_type,
+   evidence_report_url:row.documentation.evidence_report_url,artifact_acquisition_status:row.artifact_acquisition.status,
    source_question_status:row.source.question_status}};
 }
 module.exports={adaptCSV,toGuidanceDraft,COLUMNS};
