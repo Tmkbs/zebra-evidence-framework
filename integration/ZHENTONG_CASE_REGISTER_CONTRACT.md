@@ -10,7 +10,7 @@ The current workbook has 57 rows and 21 columns: 54 public-forum cases with `ZF-
 
 ## Field mapping
 
-The adapter in `analysis/zebra-case-register.cjs` preserves all 21 source fields under `raw_register_fields` and exposes a normalized view:
+The shared adapter in `classroom/guidance-intake.js` preserves all 21 source fields under `raw_register_fields` and exposes a normalized view to the browser. `analysis/zebra-case-register.cjs` is a thin Node test/automation wrapper over that same implementation:
 
 | Public register field | Adapter field | Use |
 | --- | --- | --- |
