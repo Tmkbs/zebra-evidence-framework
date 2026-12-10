@@ -76,8 +76,8 @@ async function main(){
   await new Promise((resolve,reject)=>{
    app.once("error",reject);app.listen(3000,"127.0.0.1",resolve);
   });
-  child=spawn(browser,[
-   "--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking",
+  child=spawn("xvfb-run",[
+   "-a",browser,"--no-sandbox","--disable-dev-shm-usage","--disable-background-networking",
    "--disable-default-apps","--no-first-run","--no-default-browser-check","--disable-gpu",
    "--remote-debugging-port=0","--user-data-dir="+profile,
    "--disable-extensions-except="+extensionDir,"--load-extension="+extensionDir,
@@ -95,6 +95,9 @@ async function main(){
    if(!response.ok)return null;
    const list=await response.json();
    return list.find(target=>target.type==="page"&&target.url==="chrome-extension://"+extensionId+"/popup.html")||null;
+  }).catch(async error=>{
+   let list=[];try{list=await(await fetch("http://127.0.0.1:"+port+"/json/list")).json()}catch{}
+   throw Error(error.message+"; DevTools targets: "+JSON.stringify(list.map(target=>({type:target.type,url:target.url})))+"; Chromium stderr: "+stderr);
   });
   cdp=await connect(targets.webSocketDebuggerUrl);
   const evaluate=async expression=>{
