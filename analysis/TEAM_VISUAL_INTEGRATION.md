@@ -2,7 +2,7 @@
 
 ## One entry, complementary roles
 
-The team's r62 public release records 57 English review cases (November 20 UTC). Its public archive explicitly states that application development is in the private zebra-techdocs-practicum repository. This bridge does not claim access to that private source or deployment. It does not duplicate the case table, create a ZF identifier, or count an additional case.
+The team's r62 public release records 57 English review cases (November 20 UTC). Its public archive explicitly states that application development is in the private zebra-techdocs-practicum repository. This bridge does not claim access to that private source or deployment. It does not duplicate the case table or create a second case record. The reader key now resolves to the existing case ID `ZF-2d4d077ffd880919` in the public r62 register.
 
 Pilot: [DataWedge 6.2 Intent Output, r61](https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html#receiving-app-intent-filter).
 
@@ -41,7 +41,7 @@ Link to the copied companion or embed it if the deployed site permits framing:
 
 The iframe is optional and its actual production host policy still needs checking. The static component does not contact the campus API. Do not expose the local inference server, loosen its frame-ancestors restriction, or put arbitrary question text, case documents, or customer data in URLs. Unknown reader keys fail closed. Only add a new reader key after reviewing its original public question and published route.
 
-The handoff uses a reader key, not a ZF case ID. Its receipt distinguishes question paraphrase, original archive, reported installed build, reader document edition, and unestablished answer-run edition. Clicking Continue in Ask & Guide preloads the public paraphrase and historical context; the version and official source fields are deliberately unset. No model is called until the operator supplies applicable evidence and opts in. The self-check is not an evaluation or proof of comprehension improvement.
+The reader key remains a presentation route, while its handoff carries the canonical `ZF-2d4d077ffd880919` case ID and dataset version `public-table-20261120-r62`. It also carries the case-register question summary, original forum URL, TechDocs target hint, revision preview, evidence report, and reported DataWedge 6.2.23 as runtime context. The 6.2 reader/document edition remains separate. The source applicability flag stays false, official source retrieval is not pre-approved, and the planner still requires the operator to confirm the applicable TechDocs edition. The handoff is a paraphrased public report, not a blind-test prompt. No model is called by this bridge. The self-check is not an evaluation or proof of comprehension improvement.
 
 ## Next implementation priorities
 
