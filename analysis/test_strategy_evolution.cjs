@@ -56,3 +56,23 @@ test("guided experiment is passed through the existing inference engine and rece
  assert.equal(modelCalls,1);assert.equal(r.strategy_candidate_id,candidate.id);assert.equal(r.model_runs_completed,1);
  await assert.rejects(G.run({...input,action:"compare"},cfg,()=>assert.fail("network")),/restricted to guided/);
 });
+
+const retrievalPilot=require("./evolution-retrieval-pilot.cjs");
+test("offline retrieval pilot reproduces grouped held-out results under Node",()=>{
+ const result=retrievalPilot.run(retrievalPilot.data);
+ assert.equal(result.documents,341);
+ assert.equal(result.total_cases,40);
+ assert.equal(result.cited_cases,20);
+ assert.equal(result.eligible_cases,15);
+ assert.equal(result.excluded_no_citations,20);
+ assert.equal(result.excluded_no_catalog_match,5);
+ assert.equal(result.groups,9);
+ assert.equal(result.results.length,15);
+ assert.equal(result.model_calls,0);
+ assert.ok(Math.abs(result.aggregate.bm25.mrr-0.3153176197731568)<1e-12);
+ assert.ok(Math.abs(result.aggregate.random.mrr-0.24717614821223066)<1e-12);
+ assert.ok(Math.abs(result.aggregate.evolution.mrr-0.29507169259164606)<1e-12);
+ assert.ok(result.aggregate.evolution.mrr<result.aggregate.bm25.mrr);
+ assert.ok(result.aggregate.evolution.mrr>result.aggregate.random.mrr);
+ assert.equal(result.aggregate.evolution.hit5,0.4);
+});
