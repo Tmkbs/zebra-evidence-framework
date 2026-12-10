@@ -96,7 +96,8 @@ async function main(){
    throw Error(error.message+"; chrome://extensions details: "+JSON.stringify(details)+"; stderr: "+stderr);
   });
   const extensionCards=allCards.filter(card=>card.id===expectedId||/Zebra TechDocs Evidence Capture/i.test(card.name||"")||/Zebra TechDocs Evidence Capture/i.test(card.text||""));
-  assert.ok(extensionCards.length===1,"Expected one Zebra extension card. Expected ID: "+expectedId+"; all cards: "+JSON.stringify(allCards)+"; stderr: "+stderr);
+  const extensionsPage=await evaluate("({body:document.body?.innerText?.slice(0,4000),manager:!!document.querySelector('extensions-manager'),tags:[...document.querySelectorAll('*')].map(x=>x.tagName.toLowerCase()).filter(x=>x.startsWith('extensions-')).slice(0,40)})");
+  assert.ok(extensionCards.length===1,"Expected one Zebra extension card. Expected ID: "+expectedId+"; all cards: "+JSON.stringify(allCards)+"; page: "+JSON.stringify(extensionsPage)+"; stderr: "+stderr);
   const actualId=extensionCards[0].id;
   assert.match(actualId,/^[a-p]{32}$/,"Could not read the installed Chrome extension ID");
   const extensionOrigin="chrome-extension://"+actualId;
