@@ -79,7 +79,8 @@ function adaptCSV(csv){
    artifact_acquisition:{status:"not_recorded_in_public_register",method:null,original_filename:null,media_type:null,byte_length:null,sha256:null,retrieved_at:null},
    finding:{feature,description:get("finding"),evidence_and_missing_content:get("evidence"),original_draft_action:get("action"),coverage:get("coverage"),assessment:get("issueAssessment")},
    review:{revision_status:get("revisionStatus"),editorial_disposition:get("editorialDisposition"),current_decision:get("reviewDecision")},
-   provenance:{dataset_version:get("datasetVersion"),projection_checked_utc:get("checkedAt"),source_csv_row:i+2},
+   provenance:{dataset_version:get("datasetVersion"),projection_checked_utc:get("checkedAt"),source_csv_row:i+2,
+    url_validation:{source_url:!!forumUrl,official_techdocs_target:!!targetUrl,revision_preview:!!revisionUrl,evidence_report:!!evidenceUrl}},
    raw_register_fields:raw,
    admission:{eligible_for_answering:false,eligible_for_blind_evaluation:false,
     reason:historicalExternal?"Historical external references are explicitly outside the formal evaluation.":"Public register entry is a reviewed case summary, not a verified verbatim first post or a fresh evaluation item."}
@@ -87,9 +88,12 @@ function adaptCSV(csv){
  }
  const publicForumCount=rows.filter(r=>r.source.channel==="public_forum").length;
  const historicalExternalCount=rows.filter(r=>r.source.channel==="historical_external_reference").length;
- return {schema:"zebra-case-register-adapter/v1",source_dataset:rows[0]?.provenance.dataset_version||null,
+ const datasets=[...new Set(rows.map(r=>r.provenance.dataset_version).filter(Boolean))];
+ if(datasets.length>1)throw Error("Mixed dataset versions cannot be combined in one register import");
+ const invalidUrlRows=rows.filter(r=>Object.values(r.provenance.url_validation).some(valid=>!valid)).length;
+ return {schema:"zebra-case-register-adapter/v1",source_dataset:datasets[0]||null,
   rows,counts:{input_rows:parsed.rows.length,adapted_rows:rows.length,unique_case_ids:seen.size,public_forum:publicForumCount,
-   historical_external_reference:historicalExternalCount,answer_eligible:0,evaluation_eligible:0}};
+   historical_external_reference:historicalExternalCount,invalid_url_rows:invalidUrlRows,answer_eligible:0,evaluation_eligible:0}};
 }
 function toGuidanceDraft(row){
  if(!row||row.schema!=="zebra-public-case/v1")throw Error("Expected an adapted Zebra public case");
