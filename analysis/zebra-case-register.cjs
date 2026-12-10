@@ -57,7 +57,7 @@ function adaptCSV(csv){
   const revisionUrl=safeURL(get("revisionUrl"),["zebra-techdocs-practicum.vercel.app"]);
   const evidenceUrl=safeURL(get("evidenceUrl"),["zebra-techdocs-practicum.vercel.app","github.com"]);
   const feature=get("feature"),productHint=PRODUCT_HINTS.find(([re])=>re.test(feature))?.[1]||null;
-  const raw={};for(const [key,label] of Object.entries(COLUMNS))raw[key]=get(key);
+  const raw={};for(const [key,label] of Object.entries(COLUMNS))raw[label]=get(key);
   rows.push({
    schema:"zebra-public-case/v1",
    case_id:id,
