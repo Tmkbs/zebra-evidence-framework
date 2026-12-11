@@ -17,7 +17,7 @@ const guideChecks=`<script>
   const csv=[headers.map(h=>q+h.replaceAll(q,q+q)+q).join(","),encode(publicRow),encode(historicalRow)].join(String.fromCharCode(10));
   const adapted=ZebraIntake.adaptZebraCaseRegisterCSV(csv);
   ensure(adapted.counts.public_forum===1&&adapted.counts.historical_external_reference===1,"Browser adapter did not separate public and historical records");
-  ensure(ZebraIntake.toZebraCaseGuidanceDraft(adapted.rows[0]).case_id==="ZF-1307bb38010b04a6","Browser adapter lost canonical case ID");
+  ensure(ZebraIntake.toZebraCaseGuidanceDraft(adapted.rows[0]).case_id==="ZF-2d4d077ffd880919","Browser adapter lost canonical case ID");
   let historicalBlocked=false;try{ZebraIntake.toZebraCaseGuidanceDraft(adapted.rows[1])}catch{historicalBlocked=true}
   ensure(historicalBlocked,"Historical external reference entered Ask & Guide");
   ensure(last?.plan?.state==="clarification_required","Historical report incorrectly bypassed clarification");
@@ -46,7 +46,7 @@ const guideChecks=`<script>
   ensure(document.getElementById("csvSearch")&&document.getElementById("downloadTeamReview"),"Case search or review export missing");
   showCSV(csv);
   ensure(document.getElementById("csvCase").options.length===2,"Published case options not rendered");
-  const search=document.getElementById("csvSearch");search.value="ZF-1307";search.dispatchEvent(new Event("input",{bubbles:true}));
+  const search=document.getElementById("csvSearch");search.value="ZF-2d4d";search.dispatchEvent(new Event("input",{bubbles:true}));
   ensure(document.getElementById("csvCase").options.length===2,"Case search did not filter by canonical ID");
   search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));
   ensure(document.getElementById("loadTeamCase").disabled===false,"Canonical Team Reader shortcut was not enabled");
