@@ -436,8 +436,8 @@ function renderTeamReview(row){
   });
   line.append(meta,open);relatedList.append(line);
  };
- packet.related_cases.forEach(item=>addCase(item,"Related case"));
- packet.contrasting_review_cases.forEach(item=>addCase(item,"Different editorial decision"));
+ packet.related_cases.forEach(item=>addCase(item,item.decision_family!==packet.review_state.decision_family?"Review contrast":"Related case"));
+ packet.contrasting_review_cases.forEach(item=>addCase(item,"Review contrast"));
  if(!packet.related_cases.length&&!packet.contrasting_review_cases.length)relatedList.append(text("p","No same-product cases with enough overlap were found in this snapshot.","muted"));
  related.append(relatedList);
  grid.append(gaps,answer,writer,related);
