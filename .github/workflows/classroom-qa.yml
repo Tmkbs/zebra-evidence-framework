@@ -26,6 +26,21 @@ jobs:
       - name: Test Chrome extension and paired localhost integration
         run: npm --prefix extension/techdocs-maintenance test
 
+      - name: Build the installable unpacked Chrome extension
+        run: node extension/techdocs-maintenance/build-assistant.mjs qa-output/zebra-techdocs-extension
+
+      - name: Verify the extension package is complete
+        run: |
+          node -e "const fs=require('node:fs');const p='qa-output/zebra-techdocs-extension';const m=JSON.parse(fs.readFileSync(p+'/manifest.json','utf8'));if(m.manifest_version!==3)throw Error('Expected Manifest V3');for(const f of ['popup.html','popup.js','popup.css','capture.js','team-case.js','assistant-adapter.js','assistant-ui.js','shared/guidance-intake.js','shared/guidance-planner.js','shared/guidance-team-bridge.js'])if(!fs.existsSync(p+'/'+f))throw Error('Missing extension file: '+f);console.log('Installable Manifest V3 extension package verified')"
+
+      - name: Retain installable Chrome extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: zebra-techdocs-extension
+          path: qa-output/zebra-techdocs-extension/
+          retention-days: 14
+          if-no-files-found: error
+
   offline-regression:
     runs-on: ubuntu-latest
     timeout-minutes: 12
