@@ -305,6 +305,25 @@ const DOCUMENT_LESSONS=Object.freeze([{
   {id:"decision",title:"Choose the scope",caption:"Review before changing",detail:"First establish whether the goal concerns launcher visibility, the displayed Settings panel or actual app availability. Confirm the installed edition, required access policy and side effects before a change. No device behavior is verified.",refs:["visibility","panel","availability"]}
  ],
  checkpoint:{id:"ehs_visibility_boundary",prompt:"Does hiding a Settings icon prove that all underlying Settings features are blocked?",options:[{id:"yes",label:"Yes"},{id:"no",label:"No"},{id:"unknown",label:"Not sure"}],explanation:"Icon visibility, the restricted Settings panel and application availability are different controls.",correct:"no"}
+},{
+ id:"eb56-module-acquisition",product:"enterprise-browser",version:"5.6",
+ title:"Enterprise Browser 5.6 — acquiring the JavaScript modules",
+ summary:"Compare the two documented host paths and the sample archive. Documentation-only review: the canonical r62 case ID, installed runtime and downloaded bytes are not verified.",
+ reader_url:null,release:null,checked:"2026-12-10",case_mapping_status:"unmapped",
+ topic:/\b(?:ebapi-modules\.js|javascript (?:api )?(?:files?|librar(?:y|ies)|modules?))\b/i,
+ intent:/\b(?:download|obtain|acquir\w*|install\w*|locat\w*|find|where|path|sample|archive|retrieve)\b/i,
+ cards:[
+  {url:"https://techdocs.zebra.com/enterprise-browser/5-6/guide/apioverview/",title:"API Overview — JavaScript API Files",sections:[{id:"overview_path",section:"JavaScript API Files",quote:"C:/EnterpriseBrowser/JavaScriptFiles/",note:"The API Overview lists EnterpriseBrowser under this base directory and names ebapi-modules.js. This is a documented location, not an inspected installation."}],next:"Compare this host path with Setup; do not assume a particular installer uses it."},
+  {url:"https://techdocs.zebra.com/enterprise-browser/5-6/guide/setup/",title:"Setup — EB Setup Files",sections:[{id:"setup_path",section:"EB Setup Files",quote:"C:\\EnterpriseBrowserForAndroid\\JavaScriptFiles\\EnterpriseBrowser",note:"Setup specifies a different Windows directory and recommends using libraries from the downloaded EB version."}],next:"Check the actual development host and installer version; do not infer the device runtime from the documentation edition."},
+  {url:"https://techdocs.zebra.com/enterprise-browser/5-6/guide/samples/",title:"Sample Apps — Accessing the Code",sections:[{id:"sample_archive",section:"Accessing the Code",quote:"the JavaScript API modules required to make them work",note:"The official page lists EB_SampleApps.zip as an alternative source of sample code and modules. The ZIP contents and version have not been inspected."}],next:"Before using a file from the archive, inspect its exact path, bytes, digest and compatibility."}
+ ],
+ scenes:[
+  {id:"overview",title:"API Overview",caption:"Documented host path A",detail:"API Overview places the library under C:/EnterpriseBrowser/JavaScriptFiles/EnterpriseBrowser/. This describes one documented host directory; it does not show that the developer installed that package.",refs:["overview_path"]},
+  {id:"setup",title:"Setup guide",caption:"Documented host path B",detail:"Setup names a different base folder, EnterpriseBrowserForAndroid. Check the actual Windows installation and use libraries from the installed or intended EB release. No installed path has been verified.",refs:["setup_path"]},
+  {id:"archive",title:"Sample archive",caption:"Alternative acquisition",detail:"Sample Apps lists EB_SampleApps.zip and describes bundled JavaScript API modules. This is a documented download option, not a verified archive inventory or a compatibility result.",refs:["sample_archive"]},
+  {id:"decision",title:"Verify the file and runtime",caption:"Compatibility remains open",detail:"Record the actual package, library path and file digest; confirm the EB runtime and target device. Keep the two installer path descriptions distinct from the sample archive. No device fix or case linkage has been established.",refs:["overview_path","setup_path","sample_archive"]}
+ ],
+ checkpoint:{id:"eb_module_acquisition_boundary",prompt:"Does the sample archive listing prove that its library is compatible with the installed EB runtime?",options:[{id:"yes",label:"Yes"},{id:"no",label:"No"},{id:"unknown",label:"Not sure"}],explanation:"The source page documents an acquisition option. Actual archive contents, installed version and compatibility still require checks.",correct:"no"}
 }]);
 function articleKey(raw){try{const u=new URL(raw);u.hash="";return u.href}catch{return ""}}
 function lessonCards(){
@@ -325,7 +344,7 @@ function reviewedLesson(plan,result={}){
  }
  const nodes=l.scenes.map(s=>({id:s.id,title:s.title,caption:s.caption,detail:s.detail,status:s.id==="decision"?"check":"source",evidence:s.refs.map(id=>evidence.get(id))}));
  if(nodes.some(n=>!n.evidence.length||n.evidence.some(e=>!e?.quote)))return null;
- return {id:l.id,title:l.title,summary:l.summary,reader_url:l.reader_url,release:l.release,nodes,checkpoint:l.checkpoint};
+ return {id:l.id,title:l.title,summary:l.summary,reader_url:l.reader_url,release:l.release,case_mapping_status:l.case_mapping_status||null,nodes,checkpoint:l.checkpoint};
 }
 
 function offlineEvidence(plan){

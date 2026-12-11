@@ -85,7 +85,7 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 </section>
 
 <section class="vision-shell" id="visionBox" aria-label="Interactive visual guidance">
-<div class="actions vision-presets"><button id="loadConcept">Learn DataWedge Profiles</button><button id="loadPrereq">Scan-trigger flow</button><button id="loadExample">Compare parameter evidence</button><button id="loadConfig">Configuration structure</button><button id="loadEHS">EHS settings access · team case</button><button id="loadUnknown">Missing version</button></div>
+<div class="actions vision-presets"><button id="loadConcept">Learn DataWedge Profiles</button><button id="loadPrereq">Scan-trigger flow</button><button id="loadExample">Compare parameter evidence</button><button id="loadConfig">Configuration structure</button><button id="loadEHS">EHS settings access · team case</button><button id="loadEB">EB 5.6 module acquisition</button><button id="loadUnknown">Missing version</button></div>
 <div id="storyOutput" class="story-player" hidden></div>
 <div id="narratedPanel" class="media-panel" hidden><h3>Generate a narrated technical explanation</h3><p class="muted">Generate a source-linked MP4 with locally synthesized English narration and captions. This uses the checked offline source cards, not a live model or device recording.</p><button id="narratedGenerate" disabled>Generate narrated MP4</button><p id="narratedStatus" class="muted" role="status"></p><video id="narratedPreview" controls playsinline preload="none" style="width:100%;max-width:780px" hidden></video><div class="actions" id="narratedLinks" hidden><a id="narratedSave" download="zebra-explanation.mp4">Save MP4</a><a id="narratedCaptions" download="zebra-explanation.vtt">Save captions</a></div></div>
 <div id="mediaOutput" class="media-panel" hidden></div>
@@ -118,7 +118,7 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <div id="targetFields" hidden><label for="targetConfig">Target devices, Android versions, and software configurations</label><input id="targetConfig" maxlength="400"></div>
 </details>
 <label for="context">Public configuration / observation (optional)</label><textarea id="context" placeholder="What was tried? What result was observed? Do not enter private ticket or customer details."></textarea>
-<label for="sources">Official source URLs (optional; up to two, one per line)</label><textarea id="sources" class="sources" placeholder="Leave blank for limited DataWedge topic routing">https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/</textarea>
+<label for="sources">Official source URLs (one per line; up to two, or three reviewed EB 5.6 acquisition pages)</label><textarea id="sources" class="sources" placeholder="Leave blank for limited version-specific topic routing">https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/</textarea>
 <p class="muted">Automatic routing currently covers a few DataWedge topics. Other topics require the relevant version-specific article. It is not a full TechDocs search engine.</p>
 <label id="applicabilityField" class="check" hidden><input id="applicability" type="checkbox">I reviewed that the selected TechDocs articles apply to this setup or intended task.</label>
 <details><summary>Import public case handoff</summary><p class="muted">Accepts the team's public case contract, including question and official evidence URLs. Imported text is not treated as verified evidence. A matched first-post review can supply reported case context.</p><input id="importFile" type="file" accept=".json,application/json"><p id="importStatus" class="muted"></p></details>
@@ -324,7 +324,7 @@ function publicProjectLink(url,label){const e=text("a",label);try{const u=new UR
 function publicForumLink(url,label){const e=text("a",label);try{const u=new URL(url);if(u.protocol==="https:"&&["developer.zebra.com","community.zebra.com"].includes(u.hostname)){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
 function addList(parent,items){const list=document.createElement("ul");for(const item of items||[])list.append(text("li",item));parent.append(list)}
 function busy(value){
- for(const id of ["plan","loadExample","loadUnknown","loadPrereq","loadConfig","loadConcept","loadEHS","question","product","version","context","sources","importFile","csvFile","consent"])$(id).disabled=value;
+ for(const id of ["plan","loadExample","loadUnknown","loadPrereq","loadConfig","loadConcept","loadEHS","loadEB","question","product","version","context","sources","importFile","csvFile","consent"])$(id).disabled=value;
  $("evidence").disabled=value||!access;
  for(const id of ["ask","compare"])$(id).disabled=value||!access||!modelEnabled;
  $("fetchCSV").disabled=value;
@@ -436,6 +436,9 @@ $("loadConfig").addEventListener("click",()=>{
 });
 $("loadEHS").addEventListener("click",()=>{
  invalidate({clearVersion:true});caseId="";$("question").value="Does hiding the Settings icon in EHS 4.0 restrict Settings access or disable the app?";$("product").value="ehs";$("version").value="4.0";$("context").value="";$("sources").value="";$("consent").checked=false;run("plan")
+});
+$("loadEB").addEventListener("click",()=>{
+ invalidate({clearVersion:true});caseId="";$("question").value="Where can I obtain ebapi-modules.js for Enterprise Browser 5.6, and which installer path or sample archive should I check?";$("product").value="enterprise-browser";$("version").value="5.6";$("context").value="";$("sources").value="";$("consent").checked=false;run("plan")
 });
 function renderCSVOptions(){
  const query=$("csvSearch").value.trim().toLowerCase(),sel=$("csvCase"),current=sel.value;

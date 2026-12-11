@@ -92,6 +92,9 @@ async function main(){
  const concept=await evaluate("(async()=>{const r=await ZebraStoryboard.renderClip(last.visual_guidance,{doc:document,frameMs:450});return {bytes:r.blob.size,kind:r.receipt.kind,file:r.receipt.video_file,scope:r.receipt.source_links,remote:window.__remoteCalls}})()");
  assert.ok(concept.bytes>1000);assert.equal(concept.kind,"profile_learning");assert.equal(concept.file,true);
  assert.ok(concept.scope.includes("https://techdocs.zebra.com/datawedge/15-0/guide/profiles/"));assert.equal(concept.remote,0);
+ await evaluate("document.getElementById('loadEB').click();true");
+ const eb=await evaluate("({kind:last.visual_guidance.kind,lesson:last.visual_guidance.lesson_id,mapping:last.visual_guidance.lesson_case_mapping_status,caseId:last.plan.case_id,sourceCount:last.plan.source_urls.length,videoHidden:document.querySelector('.story-video').hidden,remote:window.__remoteCalls})");
+ assert.deepEqual(eb,{kind:"document_lesson",lesson:"eb56-module-acquisition",mapping:"unmapped",caseId:"",sourceCount:3,videoHidden:true,remote:0});
  await evaluate("document.getElementById('loadUnknown').click();true");
  assert.equal(await evaluate("document.querySelector('.story-video').hidden"),true);
  assert.equal(await evaluate("!!document.querySelector('.story-video-output video')"),false);

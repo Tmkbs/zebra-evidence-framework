@@ -224,6 +224,9 @@ function createSVG(doc,map,story,index,onSelect=()=>{}){
 const CLIP_KINDS=new Set(["scan_prerequisite","result_discrepancy","configuration_hierarchy","profile_learning","reported_path_comparison","document_lesson"]);
 function videoPlan(map){
  if(!map||!CLIP_KINDS.has(map.kind))return null;
+ // The EB lesson can be reviewed without a registered case. A full clip must
+ // not appear as a completed case deliverable until the canonical mapping exists.
+ if(map.lesson_id==="eb56-module-acquisition"&&map.lesson_case_mapping_status!=="verified")return null;
  const story=build(map);
  if(!story.frames.some(f=>f.evidence.some(e=>typeof e.quote==="string"&&e.quote.length>0)))return null;
  if(map.kind==="document_lesson"&&(!map.lesson_id||!story.frames.every(f=>f.evidence.length&&f.evidence.every(e=>typeof e.quote==="string"&&e.quote.length>=8&&["checked_source_card","retrieved_excerpt"].includes(e.origin)))))return null;

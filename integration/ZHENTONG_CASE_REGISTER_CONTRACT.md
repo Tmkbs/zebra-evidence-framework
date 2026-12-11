@@ -70,6 +70,10 @@ The reference normalizer accepts only `ZF-<16 hex>` IDs from the public r62 data
 
 This generic round trip is covered for the existing `dw62-intent-receiver` Team Reader case. It does **not** yet close the separate P0 `NEW-INTEGRATION-01` acceptance for the Enterprise Browser module-acquisition case. That case still needs its canonical r62 `ZF-` ID and exact, edition-scoped evidence links for the API Overview installer path, Setup installer path, and official sample archive. Do not mint an ID or infer a compatible installed runtime. Once the actual register row and sources are confirmed, add them as `additional_evidence_references` with roles `installer_api_overview`, `installer_setup`, and `sample_archive`, and require all three roles before generating its full comparison clip.
 
+## Enterprise Browser 5.6 document-only acquisition review
+
+Ask & Guide now provides a three-source, edition-pinned lesson for acquiring `ebapi-modules.js`. It compares the API Overview host path, Setup host path, and the Sample Apps page's archive listing. The three-page source exception is restricted to this exact topic and edition, while other questions retain the two-source limit. If one selected page is missing or a fresh retrieval omits a required excerpt, the complete comparison is not shown. The lesson does not associate the sources with a fabricated case ID; the full video remains withheld until canonical case mapping is verified. The archive URL is https://techdocs.zebra.com/enterprise-browser/samples/EB_SampleApps.zip (listed by the official Sample Apps page; actual bytes not verified).
+
 ## Safe handoff
 
 `toGuidanceDraft(case)` preserves the Zebra case ID and documentation URL as a hint but deliberately leaves product, version, official source URLs, and runtime version context unset. The planner therefore remains in clarification/planning mode until a human supplies and confirms the missing facts.
