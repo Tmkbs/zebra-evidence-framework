@@ -164,6 +164,88 @@ function adaptZebraCaseRegisterCSV(csv){
    historical_external_reference:historicalExternalCount,invalid_url_rows:invalidUrlRows,shared_evidence_report_groups:sharedEvidenceReportGroups,
    cases_with_shared_evidence_report:casesWithSharedEvidenceReport,answer_eligible:0,evaluation_eligible:0}};
 }
+
+const REVIEW_STOPWORDS=new Set(["the","and","for","with","from","this","that","are","was","were","not","does","how","what","when","where","why","into","onto","can","could","should","would","will","have","has","had","their","they","them","your","you","our","its","use","used","using","page","section","guide","documentation","document","case","issue","report","reported","zebra","software","version","release","device","app","application","data","output","input","setup","current","existing","proposed","review","reviewed","candidate","draft"]);
+function reviewTerms(row){
+ const value=[row.finding?.feature,row.finding?.description,row.finding?.evidence_and_missing_content,row.finding?.original_draft_action,row.source?.question].join(" ").toLowerCase();
+ return new Set((value.match(/[a-z0-9]+/g)||[]).filter(t=>t.length>2&&!REVIEW_STOPWORDS.has(t)));
+}
+function reviewDecisionFamily(value){
+ const v=String(value||"").toLowerCase();
+ if(/historical/.test(v))return "historical_reference";
+ if(/retain|defer|no change|no edit/.test(v))return "retain_or_defer";
+ if(/more evidence|needs? evidence|hold|pending|unresolved|not enough/.test(v))return "needs_more_evidence";
+ if(/correction|editorial|edit|revise|change|action/.test(v))return "change_candidate";
+ return "unclassified";
+}
+function buildZebraTeamReview(row,allRows=[]){
+ if(!row||row.schema!=="zebra-public-case/v1"||!Array.isArray(allRows))throw Error("Expected an adapted Zebra case and case list");
+ const terms=reviewTerms(row),decision=reviewDecisionFamily(row.review?.current_decision);
+ const candidates=allRows.filter(other=>other?.schema==="zebra-public-case/v1"&&other.case_id!==row.case_id&&
+  other.source?.channel==="public_forum"&&row.product_hint&&other.product_hint===row.product_hint);
+ const ranked=candidates.map(other=>{
+  const otherTerms=reviewTerms(other),shared=[...terms].filter(t=>otherTerms.has(t));
+  const union=new Set([...terms,...otherTerms]);
+  const sameReport=!!row.documentation?.evidence_report_url&&row.documentation.evidence_report_url===other.documentation?.evidence_report_url;
+  return {case_id:other.case_id,feature:other.finding?.feature||"",current_decision:other.review?.current_decision||"",
+   decision_family:reviewDecisionFamily(other.review?.current_decision),shared_terms:shared.slice(0,5),
+   similarity:union.size?Number((shared.length/union.size).toFixed(3)):0,
+   shared_evidence_report:sameReport};
+ }).filter(x=>x.shared_evidence_report||x.similarity>=0.08)
+  .sort((a,b)=>Number(b.shared_evidence_report)-Number(a.shared_evidence_report)||b.similarity-a.similarity||a.case_id.localeCompare(b.case_id));
+ const related_cases=ranked.slice(0,4);
+ const contrasting_review_cases=ranked.filter(x=>x.decision_family!==decision&&x.decision_family!=="unclassified")
+  .slice(0,3).map(x=>({...x,interpretation:"Editorial review contrast only; not a technical counterexample or independent validation."}));
+ const gaps=[];
+ const add=(id,label,detail)=>gaps.push({id,label,detail});
+ if(row.source?.question_status==="requires_original_post_review")add("original_question","Original post review","The register question is a case summary. Compare it with the original forum post before treating it as the developer's verbatim question.");
+ if(!row.source?.url)add("source_url","Original source link","The public register does not provide a valid source URL for this row.");
+ if(!row.documentation?.target_url)add("official_target","Official TechDocs target","No valid official TechDocs target is recorded.");
+ if(row.documentation?.edition)add("edition_confirmation","Documentation edition confirmation","The register records "+row.documentation.edition+" as the reviewed document edition; an operator must confirm it applies to the reported issue.");
+ else add("edition_missing","Documentation edition","The reviewed TechDocs edition is not recorded.");
+ if(!row.problem_context?.reported_version||/unknown|not verified|not recorded|not provided/i.test(row.problem_context.reported_version)||row.problem_context.installed_version_verified!==true)
+  add("runtime_version","Installed/runtime version","The problem-version field is reported context, not verified installed-version telemetry. Confirm the exact installed release/build when relevant.");
+ if(row.artifact_acquisition?.status!=="verified")add("artifact_receipt","Artifact acquisition receipt","The public register does not record a verified acquisition method, original filename, media type, byte length, SHA-256 or retrieval timestamp.");
+ if(row.documentation?.revision_reference_type==="mutable_preview_url"&&!row.documentation?.revision_commit_sha&&!row.documentation?.revision_sha256)
+  add("revision_receipt","Immutable revision receipt","The revision link is a mutable preview URL, not an immutable revision commit or approval receipt.");
+ if(!row.problem_context?.device_validation||/not_run|not run|not tested|unknown/i.test(row.problem_context.device_validation))
+  add("device_validation","Device/model validation","No completed device/model validation is recorded. Do not present the finding as a reproduced device defect.");
+ if(!row.documentation?.evidence_report_url)add("evidence_report","Evidence/provenance report","No separate evidence report is linked.");
+ const feature=row.finding?.feature||"the reported feature";
+ const description=row.finding?.description||"the current documentation finding";
+ const reportedQuestion=row.source?.question||"the reported issue";
+ const productHint=row.product_hint||"not resolved";
+ const answerGuidanceDraft=[
+  "The case register records this summary: "+reportedQuestion,
+  "The recorded feature is "+feature+"; the current finding is: "+description,
+  "This is an editorial case summary, not a verified verbatim question or a confirmed root cause.",
+  "Before giving a technical instruction, verify the original post, confirm the actual product and relevant installed release/build, confirm that the recorded TechDocs edition applies, and inspect the exact official passage.",
+  "If those facts are unavailable, ask for the missing setup and observed result rather than infer a cause."
+ ].join("\n\n");
+ const writerSuggestions=[
+  "Compare the finding against the exact official TechDocs edition and link the smallest relevant section.",
+  "Keep the reported observation, missing content, proposed writer action and current review decision as separate statements.",
+  "Check examples, parameter names, return values and prerequisites against the surrounding official text; record exact quotations and their source URLs.",
+  "Record an immutable revision receipt and approval state before describing a proposed preview as an accepted change.",
+  "Keep device/model validation explicit; do not promote an editorial candidate into a confirmed defect."
+ ];
+ if(row.finding?.original_draft_action)writerSuggestions.unshift("Review the team's proposed action (not approved): "+row.finding.original_draft_action);
+ return {
+  schema:"zebra-team-review/v1",
+  case_id:row.case_id,
+  dataset_version:row.provenance?.dataset_version||null,
+  review_state:{revision_status:row.review?.revision_status||"",editorial_disposition:row.review?.editorial_disposition||"",current_decision:row.review?.current_decision||"",decision_family:decision},
+  source_scope:{question:reportedQuestion,question_status:row.source?.question_status||"unknown",source_url:row.source?.url||null,
+   techdocs_target:row.documentation?.target_url||null,documentation_edition_hint:row.documentation?.edition||null,
+   reported_problem_version:row.problem_context?.reported_version||null,installed_version_verified:row.problem_context?.installed_version_verified===true},
+  evidence_gaps:gaps,
+  answer_guidance_draft:answerGuidanceDraft,
+  writer_feedback:{finding:description,proposed_action:row.finding?.original_draft_action||"",suggestions:writerSuggestions,approval_status:"not_approved_by_this_framework"},
+  related_cases:related_cases.map(x=>({...x,interpretation:x.shared_evidence_report?"Shares the same evidence/report URL; do not count as independent corroboration.":"Same product hint and lexical overlap; inspect manually before treating as related."})),
+  contrasting_review_cases,
+  limits:{root_cause_established:false,technical_counterexample_established:false,device_tested:false,answer_accuracy_measured:false,source_applicability_confirmed:false,document_published:false}
+ };
+}
 function toZebraCaseGuidanceDraft(row){
  if(!row||row.schema!=="zebra-public-case/v1")throw Error("Expected an adapted Zebra public case");
  if(row.source.channel!=="public_forum")throw Error("Historical external references cannot enter the Ask & Guide workflow");
@@ -283,5 +365,5 @@ function checkUnderstanding(packet,choice){
  if(packet?.selection!=="official_media_and_interactive_concept"||packet.checkpoint?.id!=="profile_formatting"||!packet.checkpoint.options.some(o=>o.id===choice))return null;
  return {checkpoint_id:packet.checkpoint.id,choice,correct:choice==="process",feedback:choice==="process"?"Correct. "+packet.checkpoint.explanation:"Not quite. "+packet.checkpoint.explanation,scope:"single_optional_self_check_not_learning_outcome",device_tested:false};
 }
-return Object.freeze({parseCSV,importCSV,publicCaseContext,offlineEvidence,reviewedLesson,contextualMedia,checkUnderstanding,isZebraCaseRegisterCSV,adaptZebraCaseRegisterCSV,toZebraCaseGuidanceDraft,ZEBRA_CASE_COLUMNS});
+return Object.freeze({parseCSV,importCSV,publicCaseContext,offlineEvidence,reviewedLesson,contextualMedia,checkUnderstanding,isZebraCaseRegisterCSV,adaptZebraCaseRegisterCSV,toZebraCaseGuidanceDraft,buildZebraTeamReview,ZEBRA_CASE_COLUMNS});
 });
