@@ -6,6 +6,8 @@ From the repository root, build the unpacked Chrome extension with the shared cl
 node extension/techdocs-maintenance/build-assistant.mjs /tmp/zebra-techdocs-extension
 ```
 
+The Classroom end-to-end QA workflow also builds and uploads an installable `zebra-techdocs-extension` artifact after the extension regression suite passes. Download that artifact from the successful [Classroom QA run](https://github.com/Tmkbs/zebra-evidence-framework/actions/workflows/classroom-qa.yml), extract it, then load the extracted directory with **Load unpacked**.
+
 1. At `chrome://extensions`, enable Developer mode and load the output directory with **Load unpacked**.
 2. Open a supported, authorized public Zebra TechDocs article or public Zebra Developer forum topic. The popup reports the exact destination before collection. Check the public-content box and click **Capture this page**.
 3. Inspect the text, then click **Save JSON locally**. The extension does not retain a capture after the popup closes. Chrome downloads, not the popup status, confirm that a file was written.
