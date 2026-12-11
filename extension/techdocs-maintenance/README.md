@@ -19,7 +19,7 @@ For a device in use, enter the version or build the device reports. For a planne
 
 ## Try the team's DataWedge case
 
-Open the [team reader](https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html#receiving-app-intent-filter) and click the extension. The case panel shows the archived report, the official Intent Output section, the proposed clarification and the reported release. **Continue in local Ask & Guide** loads the public case for review. It leaves official-source applicability unconfirmed. The pilot matches this reviewed case only.
+Open the [team reader](https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html#receiving-app-intent-filter) and click the extension. The case panel shows the archived report, the official Intent Output section, the proposed clarification and the reported release. **Continue in local Ask & Guide** opens the shared case workspace directly. Start the local review app first; the page is anchored at the case register so the team can load the published r62 register and open the canonical Team Reader case. It leaves official-source applicability unconfirmed. The pilot matches this reviewed case only.
 
 ## Generate a narrated technical explanation
 
