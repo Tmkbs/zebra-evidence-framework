@@ -10,6 +10,6 @@ export function findTeamCase(url,bridge){
     record,
     readOnly:matchesReader,
     official,
-    guide:'http://127.0.0.1:3000/answer-guidance.html?reader='+encodeURIComponent(record.reader_key)
+    guide:'http://127.0.0.1:3000/answer-guidance.html?reader='+encodeURIComponent(record.reader_key)+'#teamWorkspace'
   };
 }
