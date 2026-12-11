@@ -559,5 +559,5 @@ function mount(container,{onStep=()=>{}}={}){
   snapshot(){return story?{story,index,playing,video_receipt:videoReceipt,case_reference:normalizeCaseReference(videoCaseReference)}:null}
  };
 }
-return Object.freeze({build,clampIndex,createSVG,mount,videoPlan,videoSupport,renderClip});
+return Object.freeze({build,clampIndex,createSVG,mount,videoPlan,videoSupport,normalizeCaseReference,renderClip});
 });
