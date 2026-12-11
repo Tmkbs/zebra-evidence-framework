@@ -194,7 +194,8 @@ function buildZebraTeamReview(row,allRows=[]){
  }).filter(x=>x.shared_evidence_report||x.similarity>=0.08)
   .sort((a,b)=>Number(b.shared_evidence_report)-Number(a.shared_evidence_report)||b.similarity-a.similarity||a.case_id.localeCompare(b.case_id));
  const related_cases=ranked.slice(0,4);
- const contrasting_review_cases=ranked.filter(x=>x.decision_family!==decision&&x.decision_family!=="unclassified")
+ const relatedIds=new Set(related_cases.map(x=>x.case_id));
+ const contrasting_review_cases=ranked.filter(x=>x.decision_family!==decision&&x.decision_family!=="unclassified"&&!relatedIds.has(x.case_id))
   .slice(0,3).map(x=>({...x,interpretation:"Editorial review contrast only; not a technical counterexample or independent validation."}));
  const gaps=[];
  const add=(id,label,detail)=>gaps.push({id,label,detail});
