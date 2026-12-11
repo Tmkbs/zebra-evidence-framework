@@ -174,8 +174,9 @@ function reviewDecisionFamily(value){
  const v=String(value||"").toLowerCase();
  if(/historical/.test(v))return "historical_reference";
  if(/retain|defer|no change|no edit/.test(v))return "retain_or_defer";
- if(/more evidence|needs? evidence|hold|pending|unresolved|not enough/.test(v))return "needs_more_evidence";
+ if(/more evidence|needs? evidence|hold|unresolved|not enough/.test(v))return "needs_more_evidence";
  if(/correction|editorial|edit|revise|change|action/.test(v))return "change_candidate";
+ if(/pending/.test(v))return "needs_more_evidence";
  return "unclassified";
 }
 function buildZebraTeamReview(row,allRows=[]){

@@ -149,6 +149,14 @@ test("the browser intake uses the shared r62 adapter and requires origin review 
  assert.ok(page.includes("last.public_case_register_reference"));
 });
 
+test("classifies pending editorial approval separately from missing evidence",()=>{
+ const primary=Adapter.adaptCSV(csv([row()])).rows[0];
+ assert.equal(Intake.buildZebraTeamReview(primary,[primary]).review_state.decision_family,"change_candidate");
+ const evidence=Adapter.adaptCSV(csv([row({"Current review decision":"Pending more evidence before deciding"})])).rows[0];
+ assert.equal(Intake.buildZebraTeamReview(evidence,[evidence]).review_state.decision_family,"needs_more_evidence");
+ const retain=Adapter.adaptCSV(csv([row({"Current review decision":"Retain existing guidance; defer edit"})])).rows[0];
+ assert.equal(Intake.buildZebraTeamReview(retain,[retain]).review_state.decision_family,"retain_or_defer");
+});
 test("builds a case-keyed team review with evidence gaps, safe answer draft and review contrasts",()=>{
  const primary=Adapter.adaptCSV(csv([row()])).rows[0];
  const relatedRaw=row({
