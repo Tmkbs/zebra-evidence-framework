@@ -58,6 +58,9 @@ test("browser companion uses same bounded registry and renders through shared st
  assert.deepEqual(JSON.parse(JSON.stringify(ctx.ZebraTeamVisual.graph(k))),T.graph(k));
  const page=fs.readFileSync(path.join(__dirname,"../classroom/visual-companion.html"),"utf8");
  assert.match(page,/src="guidance-team-bridge.js"/);assert.match(page,/src="guidance-storyboard.js"/);
+ assert.ok(page.includes("record.case_reference=story.normalizeCaseReference(caseReference)"));
+ assert.ok(page.includes("controller.update(map,{caseReference})"));
+ assert.equal(typeof S.normalizeCaseReference,"function");
  assert.doesNotMatch(page,/<(?:iframe|img|video)\b/i);
  for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 });

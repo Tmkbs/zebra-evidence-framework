@@ -46,6 +46,13 @@ async function main(){
  await navigate("visual-companion.html","?reader=dw62-intent-receiver","typeof record!=='undefined'&&!!record");
  assert.equal(await evaluate("Boolean(ZebraStoryboard.videoSupport(document))"),true);
  assert.equal(await evaluate("document.querySelector('.story-video').hidden"),false);
+ const companionCase=await evaluate("record.case_reference");
+ assert.equal(companionCase.case_id,"ZF-2d4d077ffd880919");
+ assert.equal(companionCase.dataset_version,"public-table-20261120-r62");
+ assert.equal(companionCase.complete,true);
+ assert.ok(companionCase.evidence_references.some(x=>x.role==="reader_record"));
+ assert.ok(companionCase.evidence_references.some(x=>x.role==="original_question"));
+ assert.ok(companionCase.evidence_references.some(x=>x.role==="evidence_report"));
  assert.equal(await evaluate("!!document.querySelector('.story-video-output video')"),false);
  // Explicit cancellation before an artifact exists.
  await evaluate("document.querySelector('[data-story-video=create]').click();document.querySelector('[data-story-video=cancel]').click();true");
@@ -63,6 +70,12 @@ async function main(){
  assert.equal(encoded.width,1280);assert.equal(encoded.height,720);assert.ok(encoded.time>0.1,"Preview did not play");
  assert.equal(encoded.remote,0);assert.equal(encoded.receipt.video_file,true);assert.equal(encoded.receipt.bytes,bytes.length);
  assert.equal(encoded.receipt.kind,"reported_path_comparison");assert.equal(encoded.receipt.device_recording,false);
+ assert.equal(encoded.receipt.case_id,companionCase.case_id);
+ assert.equal(encoded.receipt.case_reference.case_id,companionCase.case_id);
+ assert.equal(encoded.receipt.case_reference.dataset_version,companionCase.dataset_version);
+ assert.deepEqual(encoded.receipt.case_reference.evidence_references,companionCase.evidence_references);
+ assert.equal(encoded.receipt.case_reference.runtime_context.reported_version,"6.2.23");
+ assert.equal(encoded.receipt.case_reference.runtime_context.installed_version_verified,false);
  assert.equal(encoded.receipt.model_calls,0);assert.equal(encoded.receipt.remote_media_loaded,false);
  assert.ok(encoded.receipt.total_duration_ms>=22000&&encoded.receipt.total_duration_ms<=60000);
  assert.ok(encoded.receipt.frames.some(f=>f.evidence.some(e=>e.origin==="public_forum_report")));
@@ -72,7 +85,9 @@ async function main(){
  fs.writeFileSync(path.join(output,"dw62-visual-explainer-sources.json"),JSON.stringify(encoded.receipt,null,2)+"\n");
  console.log("PASS full-length browser WebM: "+bytes.length+" bytes, "+encoded.width+"x"+encoded.height+", decoded playback "+encoded.time.toFixed(2)+"s");
  // Reuse the identical encoder for a different evidence-backed concept.
- await navigate("answer-guidance.html","","typeof last!=='undefined'&&!!last");
+ await navigate("answer-guidance.html","?reader=dw62-intent-receiver","typeof last!=='undefined'&&!!last.team_reader_reference");
+ const askCase=await evaluate("storyController.snapshot().case_reference");
+ assert.equal(askCase.case_id,"ZF-2d4d077ffd880919");assert.equal(askCase.dataset_version,"public-table-20261120-r62");
  await evaluate("document.getElementById('loadConcept').click();true");
  const concept=await evaluate("(async()=>{const r=await ZebraStoryboard.renderClip(last.visual_guidance,{doc:document,frameMs:450});return {bytes:r.blob.size,kind:r.receipt.kind,file:r.receipt.video_file,scope:r.receipt.source_links,remote:window.__remoteCalls}})()");
  assert.ok(concept.bytes>1000);assert.equal(concept.kind,"profile_learning");assert.equal(concept.file,true);
