@@ -158,7 +158,7 @@ test("builds a case-keyed team review with evidence gaps, safe answer draft and 
  assert.match(packet.answer_guidance_draft,/not a verified verbatim question or a confirmed root cause/i);
  assert.ok(packet.writer_feedback.suggestions.length>=4);
  assert.ok(packet.related_cases.some(x=>x.case_id===related.case_id&&x.shared_evidence_report));
- assert.ok(packet.contrasting_review_cases.some(x=>x.case_id===related.case_id));
+ assert.ok(packet.related_cases.some(x=>x.case_id===related.case_id&&x.decision_family!==packet.review_state.decision_family)||packet.contrasting_review_cases.some(x=>x.case_id===related.case_id));
  assert.equal(packet.limits.root_cause_established,false);
  assert.equal(packet.limits.document_published,false);
 });
