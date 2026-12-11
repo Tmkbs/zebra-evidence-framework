@@ -13,12 +13,13 @@ const guideChecks=`<script>
   const headers=Object.values(ZebraIntake.ZEBRA_CASE_COLUMNS),q=String.fromCharCode(34);
   const encode=v=>headers.map(h=>q+String(v[h]||"").replaceAll(q,q+q)+q).join(",");
   const publicRow={"Case ID":"ZF-2d4d077ffd880919","Feature / Component":"DataWedge · Intent Output","Documentation Finding":"Receiver filter and Intent Output delivery need review","Target TechDocs Page / Section":"https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput","Evidence & Missing Content":"Separate ADB test broadcast from DataWedge scan delivery; confirm receiver context and profile output","Original draft TechDocs Action":"Clarify Intent Output receiver requirements","Source type":"Public forum","Question":"A developer reported that their receiver accepted a separate test broadcast, but did not receive scan output on a TC700K.","Source URL":"https://developer.zebra.com/content/datawedge-broadcast-intents-are-not-being-delivered","Revision URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html#receiving-app-intent-filter","Evidence / report URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/provenance.html","Documentation version":"DataWedge 6.2","Problem version":"Reported DataWedge 6.2.23; Android 6.0.1; TC700K. Not independently verified.","Coverage":"Archived partial copy of original post","Issue assessment":"Reported symptom; root cause unresolved","Revision status":"Proposed; not approved","Device / model validation":"NOT_RUN","Dataset version":"public-table-20261120-r62","Projection checked UTC":"2026-11-19","Editorial disposition":"Review candidate","Current review decision":"Hold for review"};
+  const relatedRow={"Case ID":"ZF-9e956c2e5922f219","Feature / Component":"DataWedge · Intent Output receiver configuration","Documentation Finding":"Compare receiver registration guidance against the reported scan delivery path.","Target TechDocs Page / Section":"https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput","Evidence & Missing Content":"Receiver context and output configuration should be checked against the same report family.","Original draft TechDocs Action":"Retain existing guidance pending further review","Source type":"Public forum","Question":"How should a receiver be configured for DataWedge Intent Output?","Source URL":"https://developer.zebra.com/content/another-datawedge-intent-output-report","Revision URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html","Evidence / report URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/provenance.html","Documentation version":"DataWedge 6.2","Problem version":"Not independently verified","Coverage":"Captured article","Issue assessment":"Related review candidate","Revision status":"No edit proposed","Device / model validation":"NOT_RUN","Dataset version":"public-table-20261120-r62","Projection checked UTC":"2026-11-19","Editorial disposition":"Retain existing guidance; defer edit","Current review decision":"Retain existing guidance; defer edit"};
   const historicalRow={"Case ID":"DW-SO-76280041","Feature / Component":"DataWedge · Historical reference","Source type":"Historical external reference (not in formal evaluation)","Source URL":"https://stackoverflow.com/questions/76280041/example"};
-  const csv=[headers.map(h=>q+h.replaceAll(q,q+q)+q).join(","),encode(publicRow),encode(historicalRow)].join(String.fromCharCode(10));
+  const csv=[headers.map(h=>q+h.replaceAll(q,q+q)+q).join(","),encode(publicRow),encode(relatedRow),encode(historicalRow)].join(String.fromCharCode(10));
   const adapted=ZebraIntake.adaptZebraCaseRegisterCSV(csv);
-  ensure(adapted.counts.public_forum===1&&adapted.counts.historical_external_reference===1,"Browser adapter did not separate public and historical records");
+  ensure(adapted.counts.public_forum===2&&adapted.counts.historical_external_reference===1,"Browser adapter did not separate public and historical records");
   ensure(ZebraIntake.toZebraCaseGuidanceDraft(adapted.rows[0]).case_id==="ZF-2d4d077ffd880919","Browser adapter lost canonical case ID");
-  let historicalBlocked=false;try{ZebraIntake.toZebraCaseGuidanceDraft(adapted.rows[1])}catch{historicalBlocked=true}
+  let historicalBlocked=false;try{ZebraIntake.toZebraCaseGuidanceDraft(adapted.rows[2])}catch{historicalBlocked=true}
   ensure(historicalBlocked,"Historical external reference entered Ask & Guide");
   ensure(last?.plan?.state==="clarification_required","Historical report incorrectly bypassed clarification");
   ensure(last.plan.version===""&&last.plan.source_urls.length===0,"Document edition was inferred");
@@ -45,7 +46,7 @@ const guideChecks=`<script>
   ensure(document.getElementById("teamWorkspace"),"Shared case workspace missing");
   ensure(document.getElementById("csvSearch")&&document.getElementById("downloadTeamReview"),"Case search or review export missing");
   showCSV(csv);
-  ensure(document.getElementById("csvCase").options.length===2,"Published case options not rendered");
+  ensure(document.getElementById("csvCase").options.length===3,"Published case options not rendered");
   const search=document.getElementById("csvSearch");search.value="ZF-2d4d";search.dispatchEvent(new Event("input",{bubbles:true}));
   ensure(document.getElementById("csvCase").options.length===2,"Case search did not filter by canonical ID");
   search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));
@@ -65,7 +66,19 @@ const guideChecks=`<script>
   ensure(last?.team_review?.case_id===caseId&&last.plan.state==="clarification_required","Offline plan did not retain the case-linked review");
   ensure(last.team_reader_reference?.case_id===caseId,"Answer plan did not retain the Team Reader crosswalk");
   ensure(last.team_review.team_reader_reference?.reader_key==="dw62-intent-receiver","Exportable answer handoff omitted the Team Reader crosswalk");
+  ensure(teamReviewPacket.related_cases.some(x=>x.case_id==="ZF-9e956c2e5922f219"),"Related same-product case was not surfaced");
+  ensure(teamReviewPacket.related_cases.some(x=>x.case_id==="ZF-9e956c2e5922f219"&&x.decision_family!==teamReviewPacket.review_state.decision_family),"Different editorial decision was not surfaced as a review contrast");
   ensure(!document.getElementById("consent").checked&&window.__calls===0,"The workspace inferred consent or used the network");
+  const relatedButton=Array.from(document.getElementById("teamReviewOutput").querySelectorAll("button")).find(button=>button.textContent==="Open case");
+  ensure(relatedButton,"Related case cannot be opened from the review packet");relatedButton.click();
+  await new Promise(resolve=>setTimeout(resolve,120));
+  ensure(caseId==="ZF-9e956c2e5922f219"&&!teamReviewPacket.team_reader_reference,"Opening a related case retained stale Team Reader provenance");
+  ensure(teamReviewPacket.related_cases.some(x=>x.case_id==="ZF-2d4d077ffd880919"),"Related-case navigation did not preserve the cross-case link");
+  const returnButton=Array.from(document.getElementById("teamReviewOutput").querySelectorAll("button")).find(button=>button.textContent==="Open case");
+  ensure(returnButton,"Could not return to the Team Reader case");returnButton.click();
+  await new Promise(resolve=>setTimeout(resolve,120));
+  ensure(caseId==="ZF-2d4d077ffd880919"&&teamReviewPacket.team_reader_reference?.reader_key==="dw62-intent-receiver","Returning to the canonical case did not restore the Team Reader crosswalk");
+  ensure(window.__calls===0,"The collaborative case workspace used the network");
   document.documentElement.dataset.teamTest="pass";
  }catch(e){document.documentElement.dataset.teamTest="fail";const el=document.createElement("pre");el.id="test-error";el.textContent=e.stack||e.message;document.body.append(el)}
 })();
