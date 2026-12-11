@@ -7,7 +7,7 @@ const root=path.join(__dirname,"../classroom"),browser=process.env.BROWSER_EXECU
 const trap='<script>window.__calls=0;window.fetch=()=>{window.__calls++;throw Error("unexpected fetch")};</script>';
 const checks="<script>\n(()=>{\n const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};\n const click=selector=>{const n=document.querySelector(selector);ensure(n&&!n.disabled,\"Missing/disabled \"+selector);if(typeof n.click===\"function\")n.click();else n.dispatchEvent(new MouseEvent(\"click\",{bubbles:true,cancelable:true}))};\n try{\n  ensure(record&&record.reader_key===\"dw62-intent-receiver\",\"No pilot\");\n  ensure(record.visual_storyboard.scene===\"reported_paths\",\"No path-comparison visual\");\n  click('[data-story-hotspot=\"test\"]');\n  ensure(document.querySelector(\".story-info\").textContent.includes(\"Archived public forum self-report\"),\"Report provenance lost\");\n  ensure(document.querySelector(\".story-info a[href*='developer.zebra.com']\"),\"Original report link missing\");\n  ensure(document.querySelector(\".story-info a[href*='922f359fe59e4cce01420af7e234cf016d93171c']\"),\"Pinned archive missing\");\n  click('[data-story-hotspot=\"scan\"]');\n  ensure(document.querySelector(\".story-info\").textContent.includes(\"does not establish\"),\"Unsupported diagnosis\");\n  click('[data-story-hotspot=\"boundary\"]');\n  ensure(document.querySelector(\".story-info\").textContent.includes(\"secondary summary\"),\"Release summary confused with official source\");\n  click('[data-choice=\"yes\"]');ensure(record.self_check.correct===false,\"Incorrect answer accepted\");\n  click('[data-choice=\"no\"]');ensure(record.self_check.correct===true,\"Correct answer rejected\");\n  ensure(document.getElementById(\"ask\").href.endsWith(\"answer-guidance.html?reader=dw62-intent-receiver\"),\"Answer bridge missing\");\n  ensure(record.device_tested===false&&record.model_calls===0,\"False verification\");\n  ensure(document.documentElement.scrollWidth<=innerWidth+3,\"Narrow page overflow\");\n  ensure(window.__calls===0,\"Network used\");document.documentElement.dataset.teamTest=\"pass\";\n }catch(e){document.documentElement.dataset.teamTest=\"fail\";const el=document.createElement(\"pre\");el.id=\"test-error\";el.textContent=e.stack||e.message;document.body.append(el)}\n})();\n</script>";
 const guideChecks=`<script>
-(()=>{
+(async()=>{
  const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
  try{
   const headers=Object.values(ZebraIntake.ZEBRA_CASE_COLUMNS),q=String.fromCharCode(34);
@@ -41,7 +41,25 @@ const guideChecks=`<script>
   ensure(document.getElementById("installedRelease").value==="6.2.23","Context edit erased reported runtime version");
   const question=document.getElementById("question");question.value="A different question about DataWedge.";question.dispatchEvent(new Event("input",{bubbles:true}));
   ensure(last===null&&teamHandoff===null&&document.getElementById("teamNotice").hidden,"Stale team provenance");
-  ensure(window.__calls===0,"Network used");document.documentElement.dataset.teamTest="pass";
+  ensure(window.__calls===0,"Network used");
+  ensure(document.getElementById("teamWorkspace"),"Shared case workspace missing");
+  ensure(document.getElementById("csvSearch")&&document.getElementById("downloadTeamReview"),"Case search or review export missing");
+  showCSV(csv);
+  ensure(document.getElementById("csvCase").options.length===2,"Published case options not rendered");
+  const search=document.getElementById("csvSearch");search.value="ZF-1307";search.dispatchEvent(new Event("input",{bubbles:true}));
+  ensure(document.getElementById("csvCase").options.length===2,"Case search did not filter by canonical ID");
+  document.getElementById("csvCase").value="0";document.getElementById("csvCase").dispatchEvent(new Event("change",{bubbles:true}));
+  document.getElementById("useCSV").click();
+  await new Promise(resolve=>setTimeout(resolve,80));
+  ensure(caseId==="ZF-1307bb38010b04a6"&&caseRegisterRecord?.case_id===caseId,"Opening a register case lost canonical identity");
+  ensure(document.getElementById("teamReviewOutput").hidden===false,"Team review packet did not render");
+  const reviewText=document.getElementById("teamReviewOutput").textContent;
+  for(const label of ["Evidence still needed","Answer-side draft","Writer feedback","Related cases and review contrasts"])ensure(reviewText.includes(label),"Missing review section: "+label);
+  ensure(teamReviewPacket.case_id===caseId&&teamReviewPacket.limits.root_cause_established===false,"Review packet lost scope boundaries");
+  ensure(document.getElementById("downloadTeamReview").hidden===false,"Review packet export is unavailable");
+  ensure(last?.team_review?.case_id===caseId&&last.plan.state==="clarification_required","Offline plan did not retain the case-linked review");
+  ensure(!document.getElementById("consent").checked&&window.__calls===0,"The workspace inferred consent or used the network");
+  document.documentElement.dataset.teamTest="pass";
  }catch(e){document.documentElement.dataset.teamTest="fail";const el=document.createElement("pre");el.id="test-error";el.textContent=e.stack||e.message;document.body.append(el)}
 })();
 </script>`;
