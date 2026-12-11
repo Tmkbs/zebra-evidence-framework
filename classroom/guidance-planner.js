@@ -54,7 +54,12 @@ function explanationIntent(question,product){
  if(ROUTES.some(r=>r.re.test(q))||/\b(fail(?:ed|ure|s)?|error|not working|doesn.t work|does not work|cannot|can.t|doesn.t support|does not support|not supported|compatib\w*|which version|why won.t|why doesn.t|bug)\b/i.test(q))return "technical_question";
  return /\b(?:datawedge|profiles?)\b/i.test(q)&&/\b(?:what (?:is|are|does|do)|how (?:does|do)|explain|overview|introduction|learn about|understand)\b/i.test(q)&&!/\b(?:can i|can it|can datawedge|support(?:ed|s)?)\b/i.test(q)?"concept_overview":"technical_question";
 }
+const EB_MODULE_SOURCES=Object.freeze(["https://techdocs.zebra.com/enterprise-browser/5-6/guide/apioverview/","https://techdocs.zebra.com/enterprise-browser/5-6/guide/setup/","https://techdocs.zebra.com/enterprise-browser/5-6/guide/samples/"]);
+function isEBModuleQuestion(question,product,version){
+ return product==="enterprise-browser"&&version==="5.6"&&/\b(?:ebapi-modules\.js|javascript (?:api )?(?:files?|librar(?:y|ies)|modules?))\b/i.test(question)&&/\b(?:download|obtain|acquir\w*|install\w*|locat\w*|find|where|path|sample|archive|retrieve)\b/i.test(question);
+}
 function routeSources(question,product,version){
+ if(isEBModuleQuestion(question,product,version))return [...EB_MODULE_SOURCES];
  if(product==="ehs"&&version==="4.0"&&/\b(?:settings|system_settings_restricted|apps_disabled|apps_enabled)\b/i.test(question)&&/\b(?:hide|hidden|restrict\w*|disable\w*|access|shortcut|icon|visibility|available)\b/i.test(question))return ["https://techdocs.zebra.com/ehs/4-0/guide/setup/","https://techdocs.zebra.com/ehs/4-0/guide/settings/"];
  if(product!=="datawedge")return [];
  if(version==="15.0"&&explanationIntent(question,product)==="concept_overview")return ["https://techdocs.zebra.com/datawedge/15-0/guide/profiles/"];
@@ -103,7 +108,12 @@ function prepare(input){
  const action=input.action||"plan";
  if(!["plan","evidence","guided","compare"].includes(action))throw Error("Unknown action");
  const supplied=input.source_urls||[];
- if(!Array.isArray(supplied)||supplied.length>2)throw Error("Supply at most two official document URLs");
+ if(!Array.isArray(supplied)||supplied.length>3)throw Error("Supply at most two official document URLs, or the three reviewed EB 5.6 module-acquisition pages");
+ if(supplied.length===3){
+  const normalized=supplied.map(s=>{try{const u=new URL(officialURL(s,product,version));u.hash="";return u.href}catch{return ""}});
+  if(!isEBModuleQuestion(question,product,version)||new Set(normalized).size!==3||!EB_MODULE_SOURCES.every(u=>normalized.includes(u)))
+   throw Error("Three sources are allowed only for the reviewed EB 5.6 module-acquisition comparison");
+ }
  const reviewed=input.version_context==null?null:versionContext(input.version_context);
  const hint=documentHint(input.document_url_hint);
  const questions=[];

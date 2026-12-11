@@ -224,6 +224,9 @@ function createSVG(doc,map,story,index,onSelect=()=>{}){
 const CLIP_KINDS=new Set(["scan_prerequisite","result_discrepancy","configuration_hierarchy","profile_learning","reported_path_comparison","document_lesson"]);
 function videoPlan(map){
  if(!map||!CLIP_KINDS.has(map.kind))return null;
+ // The EB lesson can be reviewed without a registered case. A full clip must
+ // not appear as a completed case deliverable until the canonical mapping exists.
+ if(map.lesson_id==="eb56-module-acquisition"&&map.lesson_case_mapping_status!=="verified")return null;
  const story=build(map);
  if(!story.frames.some(f=>f.evidence.some(e=>typeof e.quote==="string"&&e.quote.length>0)))return null;
  if(map.kind==="document_lesson"&&(!map.lesson_id||!story.frames.every(f=>f.evidence.length&&f.evidence.every(e=>typeof e.quote==="string"&&e.quote.length>=8&&["checked_source_card","retrieved_excerpt"].includes(e.origin)))))return null;
@@ -238,6 +241,56 @@ function videoPlan(map){
   representation:"silent_captioned_conceptual_explainer",device_recording:false,device_tested:false,model_generated:false,
   source_links:[...new Set(frames.flatMap(f=>f.evidence.map(e=>e.url).filter(Boolean)))],
   scope:"Rendered from the reviewed visual guide; not a device reproduction or an independently validated answer."};
+}
+function caseText(value,max=200){
+ if(typeof value!=="string")return "";
+ return value.replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,max);
+}
+function caseReferenceUrl(value,hosts,pathPattern){
+ if(typeof value!=="string"||!value.trim())return "";
+ try{
+  const u=new URL(value);
+  if(u.protocol!=="https:"||u.username||u.password||u.port||u.search||!hosts.includes(u.hostname)||!pathPattern.test(u.pathname))return "";
+  return u.href;
+ }catch{return ""}
+}
+function normalizeCaseReference(value){
+ if(!value||typeof value!=="object"||Array.isArray(value))return null;
+ const caseId=caseText(value.case_id,40),dataset=caseText(value.dataset_version,80);
+ if(!/^ZF-[a-f0-9]{16}$/i.test(caseId)||!/^public-table-\d{8}-r\d+$/i.test(dataset))return null;
+ const references=[];
+ const add=(role,url,hosts,pattern)=>{
+  const safe=caseReferenceUrl(url,hosts,pattern);
+  if(safe&&!references.some(x=>x.role===role))references.push({role,url:safe});
+ };
+ add("reader_record",value.reader_url||value.revision_url,["zebra-techdocs-practicum.vercel.app"],/^\/document-reader\//);
+ add("original_question",value.original_source_url,["developer.zebra.com","community.zebra.com"],/^\/.+/);
+ add("official_techdocs_target_hint",value.techdocs_url_hint,["techdocs.zebra.com"],/^\/.+/);
+ add("revision_preview",value.revision_url,["zebra-techdocs-practicum.vercel.app"],/^\/document-reader\//);
+ add("evidence_report",value.evidence_report_url,["zebra-techdocs-practicum.vercel.app"],/^\/document-reader\//);
+ add("archive_snapshot",value.archive_url,["github.com"],/^\/1235357\/zebra-public-site-archive\/blob\/[a-f0-9]{40}\/Zebra_Forum_Backup_2026-10-26\//i);
+ if(Array.isArray(value.additional_evidence_references)){
+  for(const item of value.additional_evidence_references.slice(0,12)){
+   const role=caseText(item?.role,64);
+   if(!/^[a-z0-9_]{2,64}$/.test(role)||["reader_record","original_question","official_techdocs_target_hint","revision_preview","evidence_report","archive_snapshot"].includes(role))continue;
+   const safe=caseReferenceUrl(item?.url,["techdocs.zebra.com","developer.zebra.com","community.zebra.com","github.com"],/^\/.+/);
+   if(safe&&!references.some(x=>x.role===role))references.push({role,url:safe});
+  }
+ }
+ const rawRoles=["reader_record","original_question","evidence_report",...(Array.isArray(value.required_reference_roles)?value.required_reference_roles:[])];
+ const required=[...new Set(rawRoles.map(x=>caseText(x,64)).filter(x=>/^[a-z0-9_]{2,64}$/.test(x)))].slice(0,16);
+ const missing=required.filter(role=>!references.some(x=>x.role===role));
+ const archiveBlobSha=/^[a-f0-9]{40}$/i.test(value.archive_blob_sha||"")?value.archive_blob_sha:"";
+ const sourceSha=/^[a-f0-9]{64}$/i.test(value.source_snapshot_sha256||"")?value.source_snapshot_sha256:"";
+ return {
+  case_id:caseId,dataset_version:dataset,source_channel:caseText(value.source_channel,40),
+  document_edition:caseText(value.document_edition,80),
+  runtime_context:{reported_version:caseText(value.reported_version,120),installed_version_verified:value.installed_version_verified===true},
+  question_status:caseText(value.question_status,80),source_snapshot_status:caseText(value.source_snapshot_status,100),
+  archive_blob_sha:archiveBlobSha,source_snapshot_sha256:sourceSha,
+  evidence_references:references,required_reference_roles:required,missing_reference_roles:missing,
+  complete:missing.length===0,withhold_full_clip:missing.length>0
+ };
 }
 function videoSupport(doc){
  const win=doc?.defaultView;
@@ -318,7 +371,10 @@ async function svgImage(doc,svg,signal){
   });
  }finally{win.URL.revokeObjectURL(url)}
 }
-async function renderClip(map,{doc,signal,onProgress=()=>{},frameMs}={}){
+async function renderClip(map,{doc,signal,onProgress=()=>{},frameMs,caseReference}={}){
+ const normalizedCaseReference=normalizeCaseReference(caseReference);
+ if(caseReference&&!normalizedCaseReference)throw Error("Invalid case reference; case-linked video was not generated");
+ if(normalizedCaseReference?.withhold_full_clip)throw Error("Full case-linked video withheld; missing required evidence references: "+normalizedCaseReference.missing_reference_roles.join(", "));
  if(!doc?.defaultView)throw Error("Video encoding requires a browser document");
  const win=doc.defaultView,mime=videoSupport(doc),plan=videoPlan(map);
  if(!plan)throw Error("No reviewed contextual visual is available for video export");
@@ -361,7 +417,8 @@ async function renderClip(map,{doc,signal,onProgress=()=>{},frameMs}={}){
   const blob=new win.Blob(chunks,{type:recorder.mimeType.split(";")[0]||"video/webm"});
   if(blob.size<256)throw Error("Browser returned an empty or incomplete video");
   onProgress(1);
-  return {blob,receipt:{...plan,frames:plan.frames.map((f,i)=>({...f,duration_ms:durations[i]})),total_duration_ms:total,
+  return {blob,receipt:{...plan,...(normalizedCaseReference?{case_id:normalizedCaseReference.case_id,case_reference:normalizedCaseReference}:{}),
+   frames:plan.frames.map((f,i)=>({...f,duration_ms:durations[i]})),total_duration_ms:total,
    video_file:true,mime_type:blob.type,bytes:blob.size,encoded_locally:true,model_calls:0,remote_media_loaded:false}};
  }finally{
   if(recorder&&recorder.state!=="inactive"){try{recorder.stop()}catch{}}
@@ -371,7 +428,7 @@ async function renderClip(map,{doc,signal,onProgress=()=>{},frameMs}={}){
 
 function mount(container,{onStep=()=>{}}={}){
  const doc=container.ownerDocument||document;
- let map=null,story=null,index=0,timer=null,playing=false,destroyed=false,videoJob=null,videoURL="",receiptURL="",videoKey="",videoReceipt=null;
+ let map=null,story=null,index=0,timer=null,playing=false,destroyed=false,videoJob=null,videoURL="",receiptURL="",videoKey="",videoReceipt=null,videoCaseReference=null;
  const el=(tag,value="",cls="")=>{const e=doc.createElement(tag);e.textContent=String(value);if(cls)e.className=cls;return e};
  const top=el("div","","story-heading"),scene=el("div","","story-scene"),info=el("div","","story-info"),controls=el("div","","story-controls"),rail=el("div","","story-rail");
  const title=el("strong","Visual walkthrough"),counter=el("span","","muted");
@@ -396,23 +453,30 @@ function mount(container,{onStep=()=>{}}={}){
   if(videoURL)win.URL.revokeObjectURL(videoURL);if(receiptURL)win.URL.revokeObjectURL(receiptURL);
   videoURL="";receiptURL="";videoReceipt=null;videoStatus.textContent="";cancelButton.hidden=true;
  }
- function configureVideo(nextMap){
-  const key=JSON.stringify(nextMap);
+ function configureVideo(nextMap,nextCaseReference){
+  const normalized=normalizeCaseReference(nextCaseReference);
+  const key=JSON.stringify([nextMap,normalized]);
   if(key!==videoKey){clearVideo();videoKey=key}
+  videoCaseReference=nextCaseReference||null;
   let plan;try{plan=videoPlan(nextMap)}catch{plan=null}
   videoBox.hidden=!plan;if(!plan)return;
   const canEncode=videoSupport(doc);
-  videoButton.disabled=!canEncode||!!videoJob;
+  const blocked=!!nextCaseReference&&(!normalized||normalized.withhold_full_clip);
+  videoButton.disabled=!canEncode||!!videoJob||blocked;
+  if(blocked){
+   videoNote.textContent=normalized?"Full case-linked video withheld; missing required references: "+normalized.missing_reference_roles.join(", ")+". Export the case review packet instead.":"Invalid case reference; no case-linked video can be generated.";
+   return;
+  }
   videoNote.textContent=canEncode?"Create a "+Math.round(plan.total_duration_ms/1000)+"-second silent, captioned WebM from this explanation. Keep this tab visible during local encoding. No camera, network, or model is used. Review before sharing.":"This browser does not support local WebM encoding. The interactive explanation remains available.";
  }
  videoButton.addEventListener("click",async()=>{
-  if(destroyed||!map||videoJob)return;
+  if(destroyed||!map||videoJob||videoButton.disabled)return;
   clearVideo();pause();
   const win=doc.defaultView,job=new win.AbortController(),currentMap=map;
   videoJob=job;videoButton.disabled=true;cancelButton.hidden=false;videoStatus.textContent="Preparing the current visual explanation…";
   let progress=-1;
   try{
-   const result=await renderClip(currentMap,{doc,signal:job.signal,onProgress:f=>{
+   const result=await renderClip(currentMap,{doc,signal:job.signal,caseReference:videoCaseReference,onProgress:f=>{
     if(videoJob!==job||destroyed)return;
     const value=Math.min(100,Math.floor(f*20)*5);
     if(value!==progress){progress=value;videoStatus.textContent="Encoding locally: "+value+"%"}
@@ -427,7 +491,7 @@ function mount(container,{onStep=()=>{}}={}){
    links.append(download,receipt);videoOutput.append(player,links);
    videoStatus.textContent="Video encoded locally ("+Math.ceil(result.blob.size/1024)+" KB). Preview and review before sharing.";
   }catch(e){if(videoJob===job&&!destroyed)videoStatus.textContent=job.signal.aborted?"Video generation cancelled.":String(e.message||e).slice(0,200)}
-  finally{if(videoJob===job){videoJob=null;cancelButton.hidden=true;videoButton.disabled=!videoSupport(doc)}}
+  finally{if(videoJob===job){videoJob=null;cancelButton.hidden=true;configureVideo(map,videoCaseReference)}}
  });
  cancelButton.addEventListener("click",()=>{if(videoJob)videoJob.abort()});
  function cancel(){if(timer!==null){clearTimeout(timer);timer=null}}
@@ -487,11 +551,11 @@ function mount(container,{onStep=()=>{}}={}){
  const hidden=()=>{if(doc.hidden){pause();if(videoJob)videoJob.abort()}};
  doc.addEventListener("visibilitychange",hidden);
  return {
-  update(nextMap,{focus=""}={}){
+  update(nextMap,{focus="",caseReference=null}={}){
    if(destroyed)return;
    const previous=story,previousId=story?.frames[index]?.id;
    const previousState=map?JSON.stringify(map.state):"";
-   map=nextMap;story=build(map);configureVideo(map);
+   map=nextMap;story=build(map);configureVideo(map,caseReference);
    const changed=!previous||previous.kind!==story.kind||previousState!==JSON.stringify(map.state);
    if(changed||focus)pause();
    let requested=focus||(!previous||previous.kind!==story.kind?"":changed?map.next.id:previousId);
@@ -500,8 +564,8 @@ function mount(container,{onStep=()=>{}}={}){
    if(playing)schedule();
   },
   destroy(){destroyed=true;pause();clearVideo();doc.removeEventListener("visibilitychange",hidden);container.replaceChildren()},
-  snapshot(){return story?{story,index,playing,video_receipt:videoReceipt}:null}
+  snapshot(){return story?{story,index,playing,video_receipt:videoReceipt,case_reference:normalizeCaseReference(videoCaseReference)}:null}
  };
 }
-return Object.freeze({build,clampIndex,createSVG,mount,videoPlan,videoSupport,renderClip});
+return Object.freeze({build,clampIndex,createSVG,mount,videoPlan,videoSupport,normalizeCaseReference,renderClip});
 });

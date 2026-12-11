@@ -8,13 +8,37 @@
 <body>
 <main>
 <h1>Zebra evidence capture</h1>
-<p>Read public documentation or the original forum post in the current tab. Nothing is sent or saved by the extension.</p>
+<p>Read public documentation or the original forum post in the current tab. Captures stay in the popup until you save them.</p>
 <p id="target" class="target">Checking active tab…</p>
+<section id="team-case" hidden>
+<h2>DataWedge Intent Output</h2>
+<p id="case-question"></p>
+<p id="case-versions" class="note"></p>
+<p>Compare the successful ADB test with the scan path. Check the active profile and receiver configuration before proposing a cause.</p>
+<ul>
+<li><a id="case-report" target="_blank" rel="noopener noreferrer">Archived forum question</a></li>
+<li><a id="case-official" target="_blank" rel="noopener noreferrer">Official article · Intent Output</a></li>
+<li><a id="case-reader" target="_blank" rel="noopener noreferrer">Team reader · proposed clarification</a></li>
+<li><a id="case-guide" target="_blank" rel="noopener noreferrer">Continue in local Ask &amp; Guide</a></li>
+</ul>
+</section>
+<section id="narration" hidden>
+<h2>Narrated explanation</h2>
+<p><a href="http://127.0.0.1:3000/answer-guidance.html" target="_blank" rel="noopener noreferrer">Open the local video generator</a> for the DataWedge 6.8 scan-trigger question. Start the local review app first.</p>
+</section>
+<div id="capture-panel">
 <label class="confirm"><input id="public" type="checkbox" disabled> This is an authorized public page. I will check for identifiers or restricted text before saving.</label>
 <div class="actions"><button id="capture" type="button" disabled>Capture this page</button><button id="save" type="button" disabled>Save JSON locally</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 <details id="preview" hidden><summary>Inspect captured text before saving</summary><ol id="blocks"></ol></details>
 <p class="note">A structured text snapshot is not a whole-site mirror, a diagnosis, or a reviewed revision. Capture is temporary; closing the popup discards unsaved text.</p>
+</div>
+<section id="assistant" hidden>
+<h2>Ask about this TechDocs article</h2>
+<button id="open-assistant" type="button" disabled>Use this article</button>
+<p id="assistant-status" role="status"></p>
+<div id="assistant-panel"></div>
+</section>
 </main>
 </body>
 </html>

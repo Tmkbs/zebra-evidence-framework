@@ -55,10 +55,13 @@ const PAGES=Object.freeze({
 function configure(env=process.env){
  const port=Number(env.ZEBRA_REVIEW_PORT||3000);
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error("Invalid local port");
+ const extensionId=env.ZEBRA_REVIEW_EXTENSION_ID||"";
+ if(extensionId&&!/^[a-p]{32}$/.test(extensionId))throw Error("Invalid Chrome extension ID");
+ const extensionOrigin=extensionId?"chrome-extension://"+extensionId:"";
  const portable=Model.configure(env,{defaultMode:"campus"});
  if(portable.mode!=="campus"){
   if(portable.mode!=="off")Model.resolve(portable,env);
-  return {...portable,port,passcode:env.AI_REVIEW_ACCESS_TOKEN||crypto.randomBytes(24).toString("hex")};
+  return {...portable,port,extensionOrigin,passcode:env.AI_REVIEW_ACCESS_TOKEN||crypto.randomBytes(24).toString("hex")};
  }
  const base=String(env.AI_BASE_URL||DEFAULT_API).replace(/\/+$/,"");
  const autoDetectPort=["8080","8000"].includes(new URL(base).port);
@@ -78,7 +81,7 @@ function configure(env=process.env){
  env.AI_REVIEW_ACCESS_TOKEN=env.AI_REVIEW_ACCESS_TOKEN||crypto.randomBytes(24).toString("hex");
  const origins=["http://127.0.0.1:"+port,"http://localhost:"+port];
  env.AI_ALLOWED_ORIGINS=[...origins,...String(env.AI_ALLOWED_ORIGINS||"").split(",").filter(Boolean)].join(",");
- return{port,base,model:env.AI_MODEL,mode:"campus",token:portable.token,passcode:env.AI_REVIEW_ACCESS_TOKEN,auto_detect_port:autoDetectPort,auto_select_model:autoSelectModel};
+ return{port,base,extensionOrigin,model:env.AI_MODEL,mode:"campus",token:portable.token,passcode:env.AI_REVIEW_ACCESS_TOKEN,auto_detect_port:autoDetectPort,auto_select_model:autoSelectModel};
 }
 function json(res,status,body){
  res.statusCode=status;
@@ -164,8 +167,31 @@ function buildServer(cfg,request=fetch,generateNarration=localNarration.generate
    return json(res,200,await campusStatus(cfg,request));
   }
   if(route==="/api/answer-guidance"){
+   const pairedExtension=Boolean(cfg.extensionOrigin&&req.headers.origin===cfg.extensionOrigin);
+   if(req.method==="OPTIONS"){
+    if(!pairedExtension)return json(res,403,{ok:false,error:"Unpaired extension origin"});
+    const requestedMethod=String(req.headers["access-control-request-method"]||"").toUpperCase();
+    const requestedHeaders=String(req.headers["access-control-request-headers"]||"")
+     .split(",").map(value=>value.trim().toLowerCase()).filter(Boolean);
+    const allowedHeaders=new Set(["content-type","x-review-access"]);
+    if(requestedMethod!=="POST"||requestedHeaders.some(header=>!allowedHeaders.has(header)))
+     return json(res,403,{ok:false,error:"Extension preflight is outside the allowed request contract"});
+    res.setHeader("Access-Control-Allow-Origin",cfg.extensionOrigin);
+    res.setHeader("Access-Control-Allow-Methods","POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers","Content-Type, X-Review-Access");
+    res.setHeader("Access-Control-Max-Age","600");
+    res.setHeader("Vary","Origin");
+    if(req.headers["access-control-request-private-network"]==="true")
+     res.setHeader("Access-Control-Allow-Private-Network","true");
+    res.statusCode=204;res.end();return;
+   }
    if(req.method!=="POST")return json(res,405,{ok:false,error:"POST required"});
-   if(!sameOriginRequest(req,cfg))return json(res,403,{ok:false,error:"Same-origin local guidance only"});
+   if(pairedExtension){
+    res.setHeader("Access-Control-Allow-Origin",cfg.extensionOrigin);
+    res.setHeader("Vary","Origin");
+   }
+   if(!sameOriginRequest(req,cfg)&&!pairedExtension)
+    return json(res,403,{ok:false,error:"Local guidance requires the review page or a paired extension"});
    const supplied=Buffer.from(String(req.headers["x-review-access"]||"")),expected=Buffer.from(String(cfg.passcode||""));
    if(!expected.length||supplied.length!==expected.length||!crypto.timingSafeEqual(supplied,expected))
     return json(res,401,{ok:false,error:"Local session required"});

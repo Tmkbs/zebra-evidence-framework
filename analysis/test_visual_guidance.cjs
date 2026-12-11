@@ -202,3 +202,33 @@ test("concept check gives evidence-based feedback and is not a learning evaluati
  assert.match(wrong.feedback,/Process stage/);assert.equal(right.scope,"single_optional_self_check_not_learning_outcome");
  assert.equal(I.checkUnderstanding(m,"invalid"),null);assert.equal(I.checkUnderstanding(I.contextualMedia(P.prepare(base),V.graph(P.prepare(base))),"process"),null);
 });
+
+const ebSources=["https://techdocs.zebra.com/enterprise-browser/5-6/guide/apioverview/","https://techdocs.zebra.com/enterprise-browser/5-6/guide/setup/","https://techdocs.zebra.com/enterprise-browser/5-6/guide/samples/"];
+const ebInput={question:"Where can I obtain ebapi-modules.js for Enterprise Browser 5.6?",product:"enterprise-browser",version:"5.6",context:"",source_urls:[]};
+test("EB acquisition selects all three official 5.6 documents and a document-only review",()=>{
+ const plan=P.prepare(ebInput),g=V.graph(plan),cards=I.offlineEvidence(plan).cards;
+ assert.deepEqual(plan.source_urls,ebSources);assert.equal(cards.length,3);
+ assert.equal(g.kind,"document_lesson");assert.equal(g.lesson_id,"eb56-module-acquisition");assert.equal(g.lesson_case_mapping_status,"unmapped");
+ assert.deepEqual(g.columns.flat(),["overview","setup","archive","decision"]);
+ assert.equal(plan.case_id,"");assert.equal(plan.installed_version_verified,false);assert.equal(g.device_tested,false);
+ assert.equal(g.team_reader_url,null);assert.equal(S.videoPlan(g),null);
+ assert.ok(g.nodes.every(n=>n.evidence.length>0));
+ assert.equal(new Set(g.nodes.at(-1).evidence.map(e=>e.url)).size,3);
+ assert.equal(I.checkUnderstanding(I.contextualMedia(plan,g),"no").correct,true);
+});
+test("EB three-source exception is exact, edition-pinned and does not create a partial or stale comparison",()=>{
+ const explicit=P.prepare({...ebInput,source_urls:[...ebSources.slice(0,2),ebSources[2]+"#accessingthecode"]});
+ assert.equal(V.graph(explicit).kind,"document_lesson");
+ assert.throws(()=>P.prepare({...ebInput,source_urls:[ebSources[0],ebSources[0],ebSources[1]]}),/Three sources/);
+ assert.throws(()=>P.prepare({...ebInput,source_urls:[...ebSources.slice(0,2),"https://techdocs.zebra.com/enterprise-browser/5-6/guide/about/"]}),/Three sources/);
+ assert.throws(()=>P.prepare({...base,source_urls:[scan,scan,scan]}),/Three sources/);
+ assert.equal(V.graph(P.prepare({...ebInput,version:"5.5"})).kind,"scope_required");
+ assert.equal(V.graph(P.prepare({...ebInput,source_urls:ebSources.slice(0,2)})).kind,"source_route");
+ const plan=P.prepare(ebInput),cards=I.offlineEvidence(plan).cards;
+ const sources=cards.map(c=>({url:c.url,text:c.sections.map(s=>s.quote).join(" "),id:c.sections[0].id}));
+ assert.equal(V.graph(plan,{sources:sources.slice(0,2)}).kind,"source_route");
+ const g=V.graph(plan,{sources});
+ assert.equal(g.kind,"document_lesson");assert.ok(g.nodes.every(n=>n.evidence.every(e=>e.origin==="retrieved_excerpt")));
+ assert.equal(V.graph(plan,{sources:sources.map(s=>({...s,text:"Different source text"}))}).kind,"source_route");
+ assert.notEqual(V.graph(P.prepare({...ebInput,question:"How do I configure a barcode scanning button?"})).kind,"document_lesson");
+});

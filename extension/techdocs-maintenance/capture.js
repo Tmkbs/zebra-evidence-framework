@@ -121,9 +121,14 @@ export function capturePage(source, limits) {
   return {schema_version:'zebra-doc-capture/v1',source_url:source.url,captured_at:new Date().toISOString(),title:boundedTitle,source_kind:source.kind,blocks,truncated};
 }
 
-export async function readActiveTab(chromeApi) {
+export async function readActiveBrowserTab(chromeApi) {
   const [tab]=await chromeApi.tabs.query({active:true,currentWindow:true});
   if (!tab || !Number.isInteger(tab.id)) throw new Error('No active tab was found.');
+  return tab;
+}
+
+export async function readActiveTab(chromeApi) {
+  const tab=await readActiveBrowserTab(chromeApi);
   return {tabId:tab.id,source:checkSource(tab.url)};
 }
 

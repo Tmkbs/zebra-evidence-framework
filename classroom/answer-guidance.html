@@ -15,6 +15,10 @@ button{cursor:pointer;font-weight:650;border:1px solid #b8cecc;border-radius:7px
 .step{padding:10px 0;border-bottom:1px solid #e0e6e8}.step:last-child{border-bottom:0}.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:400;margin-top:12px}.check input{margin-top:5px}.check[hidden]{display:none}
 #status{min-height:22px}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{margin-top:24px;font-size:12px;color:#536873}
 @media(max-width:660px){header div,main{padding:16px}.grid{grid-template-columns:1fr}.box{padding:16px}h1{font-size:27px}}
+.team-workspace-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.team-workspace-head>div{min-width:240px;flex:1}.team-workspace-head h2{margin-bottom:4px}.team-workspace-head p{max-width:700px}
+.team-case-details{background:#f7f9fa;border:1px solid #e0e7e9;border-radius:9px;padding:13px;margin-top:12px}.team-case-details:empty{display:none}.team-case-details p{margin:5px 0}.team-case-details a{display:inline-block;margin:5px 12px 4px 0}
+.team-review{margin-top:14px;border-top:1px solid #dfe7e8;padding-top:14px}.team-review-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.team-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.team-review-card{min-width:0;background:#f7f9fa;border:1px solid #e0e7e9;border-radius:9px;padding:12px}.team-review-card h3{margin:2px 0 7px}.team-review-card p{margin:5px 0}.team-review-card pre{max-height:none;white-space:pre-wrap}.team-review-list{padding-left:19px;margin:6px 0}.team-review-list li{margin:5px 0}.team-review-cases{display:grid;gap:7px}.team-review-case{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e1e8e9}.team-review-case:last-child{border-bottom:0}.team-review-case button{flex:0 0 auto;padding:6px 9px;font-size:12px}.team-review-state{font-size:12px;color:#51656e}.team-review-gaps{display:grid;gap:7px}.team-review-gap{border-left:3px solid #bd9856;background:#fffaf1;padding:8px 10px;border-radius:4px}.team-review-gap strong{display:block;font-size:13px}.team-review-gap span{display:block;font-size:12px;color:#526671;margin-top:3px}
+@media(max-width:700px){.team-workspace-head{display:block}.team-workspace-head button{width:100%;margin-top:6px}.team-review-grid{grid-template-columns:1fr}.team-review-case{align-items:flex-start}.team-review-case button{max-width:110px;white-space:normal}}
 
 /* The visual guide is the primary interaction, not a decorative screenshot. */
 .vision-shell{border:1px solid #c5d6d7;border-radius:16px;background:#fff;padding:21px;margin:18px 0 20px;box-shadow:0 4px 20px #183c4009}
@@ -56,12 +60,51 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <main><div class="kicker">Answer-side contribution</div><h1>Ask &amp; Guide</h1>
 <p>Ask a technical question, learn a concept through a contextual visual explanation, or explore a diagnostic step. Official media is selected only when relevant.</p>
 <div id="environment" class="notice">Offline planning is available. Checking for the optional local prototype service…</div>
+
+<section class="box" id="customerDecision" aria-labelledby="customerDecisionTitle">
+ <div class="team-workspace-head">
+  <div><div class="kicker">Published customer brief · 8 December 2026</div><h2 id="customerDecisionTitle">Start with documentation consistency, not a new platform</h2><p class="muted">The current brief recommends a small writer-quality check and a read-only, cited support-answer pilot. The findings are usable without installing this prototype.</p></div>
+  <div class="actions"><a href="https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.md" target="_blank" rel="noopener noreferrer">Read editable customer brief</a><a href="https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.pdf" target="_blank" rel="noopener noreferrer">Open two-page PDF</a><a href="https://zebra-techdocs-practicum.vercel.app/#live-techdocs-audit" target="_blank" rel="noopener noreferrer">Review nine live TechDocs findings</a></div>
+ </div>
+ <div class="team-review-grid">
+  <section class="team-review-card">
+   <h3>Three current writer priorities</h3>
+   <ul>
+    <li><a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri" target="_blank" rel="noopener noreferrer">StageNow 5.14 File Manager · Target URI</a> — align destination wording with the input rule; ask engineering to confirm accepted upload URI syntax and filename interaction.</li>
+    <li><a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/#returnvalues" target="_blank" rel="noopener noreferrer">DataWedge 15.0 · Get Scanner Status</a> — correct the copied return-value sentence while preserving the valid scanner-state list.</li>
+    <li><a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/" target="_blank" rel="noopener noreferrer">DataWedge 15.0 · Get Config</a> — have engineering verify the result key before aligning prose and samples.</li>
+   </ul>
+   <p class="muted">Reusable writer check: compare page purpose, parameter meaning, names and types with the example; link prerequisites, applicable versions and hardware, and success-verification steps.</p>
+  </section>
+  <section class="team-review-card">
+   <h3>Support pilot and scope</h3>
+   <p>Draft cited answers from existing documentation, ask for missing product/version facts, and require human review before use. Do not post automatically.</p>
+   <p class="muted">The register contains 54 public forum questions plus 3 historical references. Its 31 candidate editorial actions are review decisions, not approved edits or measured defect rates. The requested next step is limited writer review and a support pilot, not production rollout.</p>
+  </section>
+ </div>
+</section>
+
 <section class="vision-shell" id="visionBox" aria-label="Interactive visual guidance">
-<div class="actions vision-presets"><button id="loadConcept">Learn DataWedge Profiles</button><button id="loadPrereq">Scan-trigger flow</button><button id="loadExample">Compare parameter evidence</button><button id="loadConfig">Configuration structure</button><button id="loadEHS">EHS settings access · team case</button><button id="loadUnknown">Missing version</button></div>
+<div class="actions vision-presets"><button id="loadConcept">Learn DataWedge Profiles</button><button id="loadPrereq">Scan-trigger flow</button><button id="loadExample">Compare parameter evidence</button><button id="loadConfig">Configuration structure</button><button id="loadEHS">EHS settings access · team case</button><button id="loadEB">EB 5.6 module acquisition</button><button id="loadUnknown">Missing version</button></div>
 <div id="storyOutput" class="story-player" hidden></div>
 <div id="narratedPanel" class="media-panel" hidden><h3>Generate a narrated technical explanation</h3><p class="muted">Generate a source-linked MP4 with locally synthesized English narration and captions. This uses the checked offline source cards, not a live model or device recording.</p><button id="narratedGenerate" disabled>Generate narrated MP4</button><p id="narratedStatus" class="muted" role="status"></p><video id="narratedPreview" controls playsinline preload="none" style="width:100%;max-width:780px" hidden></video><div class="actions" id="narratedLinks" hidden><a id="narratedSave" download="zebra-explanation.mp4">Save MP4</a><a id="narratedCaptions" download="zebra-explanation.vtt">Save captions</a></div></div>
 <div id="mediaOutput" class="media-panel" hidden></div>
 <div id="visionOutput"><p class="vision-empty">Preparing the interactive evidence map…</p></div>
+</section>
+<section class="box" id="teamWorkspace">
+<div class="team-workspace-head">
+ <div><div class="kicker">Shared read-only case register</div><h2>Team case workspace</h2><p class="muted">Open a canonical case from the published r62 register. Review its evidence, answer-side gaps and writer feedback without changing the source project.</p></div>
+ <div class="actions"><button id="fetchCSV" class="primary">Load published case register</button><button id="loadTeamCase" disabled>Open canonical Team Reader case</button><a href="visual-companion.html?reader=dw62-intent-receiver">Open visual companion</a></div>
+</div>
+<div class="grid">
+ <div><label for="csvSearch">Find by case ID, feature or decision</label><input id="csvSearch" type="search" placeholder="e.g. DataWedge, StageNow, ZF-…"></div>
+ <div><label for="csvCase">Select a public case</label><select id="csvCase" disabled><option value="">Load the case register first</option></select></div>
+</div>
+<div class="actions"><button id="useCSV" disabled>Open case in Ask &amp; Guide</button><label class="muted" for="csvFile">Or import the downloaded CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"></div>
+<p id="csvStatus" class="muted" role="status" aria-live="polite">The case register is read-only. No case is sent to a model until you confirm the public-material consent and original-question review.</p>
+<div id="caseOrigin" class="team-case-details"></div>
+<div id="teamReviewOutput" class="team-review" hidden></div>
+<div class="actions"><button id="downloadTeamReview" hidden>Download team review packet (JSON)</button></div>
 </section>
 <section class="box">
 <h2>Ask a different question</h2>
@@ -75,11 +118,11 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <div id="targetFields" hidden><label for="targetConfig">Target devices, Android versions, and software configurations</label><input id="targetConfig" maxlength="400"></div>
 </details>
 <label for="context">Public configuration / observation (optional)</label><textarea id="context" placeholder="What was tried? What result was observed? Do not enter private ticket or customer details."></textarea>
-<label for="sources">Official source URLs (optional; up to two, one per line)</label><textarea id="sources" class="sources" placeholder="Leave blank for limited DataWedge topic routing">https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/</textarea>
+<label for="sources">Official source URLs (one per line; up to two, or three reviewed EB 5.6 acquisition pages)</label><textarea id="sources" class="sources" placeholder="Leave blank for limited version-specific topic routing">https://techdocs.zebra.com/datawedge/6-8/guide/api/softscantrigger/</textarea>
 <p class="muted">Automatic routing currently covers a few DataWedge topics. Other topics require the relevant version-specific article. It is not a full TechDocs search engine.</p>
 <label id="applicabilityField" class="check" hidden><input id="applicability" type="checkbox">I reviewed that the selected TechDocs articles apply to this setup or intended task.</label>
 <details><summary>Import public case handoff</summary><p class="muted">Accepts the team's public case contract, including question and official evidence URLs. Imported text is not treated as verified evidence. A matched first-post review can supply reported case context.</p><input id="importFile" type="file" accept=".json,application/json"><p id="importStatus" class="muted"></p></details>
-<details><summary>Import team public case CSV</summary><p class="muted">Question-only intake: never copies a root-cause label or recommended edit into a model question. Case IDs do not prove original-question provenance.</p><div class="actions"><button id="fetchCSV">Load published team CSV</button><input id="csvFile" type="file" accept=".csv,text/csv"></div><p id="csvStatus" class="muted" role="status"></p><label for="csvCase">Select imported public case</label><select id="csvCase" disabled><option value="">No cases loaded</option></select><button id="useCSV" disabled>Use selected question</button><div id="caseOrigin" class="muted"></div></details>
+
 <label class="check"><input id="consent" type="checkbox">I confirm the question and context contain only public or explicitly approved material. No customer SPRs, credentials or private device data.</label>
 <div class="actions"><button id="plan">Offline guidance · no model</button><button id="evidence">Fetch official excerpts only</button><button id="ask" class="primary">Ask configured model</button><button id="compare">Compare baseline / guided</button></div><p id="status" class="muted" role="status" aria-live="polite"></p>
 </section>
@@ -89,7 +132,7 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <footer>Independent student research prototype. A quoted passage is not a verified technical answer. No device validation, document publication, or measured reduction in support demand is claimed. Model provider is configured on the server.</footer>
 </main><script src="answer-strategies.js"></script><script src="guidance-planner.js"></script><script src="guidance-intake.js"></script><script src="guidance-visual.js"></script><script src="guidance-storyboard.js"></script><script src="guidance-team-bridge.js"></script><script>
 "use strict";
-const $=id=>document.getElementById(id);let access="",last=null,caseId="",csvRows=[],modelEnabled=false;
+const $=id=>document.getElementById(id);let access="",last=null,caseId="",csvRows=[],csvVisibleIndexes=[],csvImportKind="legacy",caseRegisterRecord=null,caseRegisterOriginReviewed=false,caseRegisterSelectedProduct="",teamReviewPacket=null,modelEnabled=false;
 let visualState={},visualFocus="",visualConfirmed=false,visualApplied="",visualKey="",runEpoch=0,storyController=null,teamHandoff=null;
 let narratedURLs=[],narratedBusy=false;
 let archiveContextPromise=null,documentURLHint="",matchedProduct="",matchedVersionContext=null;
@@ -177,9 +220,9 @@ function removeVisualReport(){
 function resetVisualState(){
  removeVisualReport();visualState={};visualFocus="";visualConfirmed=false;visualKey="";
 }
-function invalidate({keepTeam=false,clearVersion=false}={}){
+function invalidate({keepTeam=false,keepCaseRegister=false,clearVersion=false}={}){
  if(clearVersion)resetVersionFields();
- runEpoch++;last=null;clearStoryboard();resetVisualState();busy(false);if(!keepTeam){teamHandoff=null;$("teamNotice").hidden=true;$("teamNotice").replaceChildren();}
+ runEpoch++;last=null;clearStoryboard();resetVisualState();busy(false);if(!keepTeam){teamHandoff=null;$("teamNotice").hidden=true;$("teamNotice").replaceChildren()}if(!keepCaseRegister){caseRegisterRecord=null;caseRegisterOriginReviewed=false;caseRegisterSelectedProduct="";teamReviewPacket=null;$("caseOrigin").replaceChildren();$("teamReviewOutput").replaceChildren();$("teamReviewOutput").hidden=true;$("downloadTeamReview").hidden=true}
  $("planBox").hidden=true;$("sourceBox").hidden=true;$("answerBox").hidden=true;$("download").hidden=true;
  $("visionOutput").replaceChildren(text("p","Question or context changed. Choose Offline guidance to rebuild the visual explanation.","vision-empty"));
 }
@@ -210,6 +253,29 @@ function drawContextualMedia(result){
   question.append(options,feedback,text("p","Optional self-check only; this is not measured learning effectiveness or a model evaluation.","muted"));out.append(question)
  }
 }
+function storyboardCaseReference(result){
+ const row=result.public_case_register_reference?.case;
+ const canonical=result.team_reader_reference;
+ if(row&&!canonical){
+  const p=row.provenance||{},s=row.source||{},d=row.documentation||{},context=row.problem_context||{};
+  return {case_id:row.case_id,dataset_version:p.dataset_version,source_channel:s.channel,
+   reader_url:d.revision_url,original_source_url:s.url,techdocs_url_hint:d.target_url,
+   revision_url:d.revision_url,evidence_report_url:d.evidence_report_url,
+   archive_url:p.source_snapshot?.archive_url||"",archive_blob_sha:p.source_snapshot?.archive_blob_sha||"",
+   source_snapshot_sha256:p.source_snapshot?.source_snapshot_sha256||"",
+   document_edition:d.edition,reported_version:context.reported_version,
+   installed_version_verified:context.installed_version_verified,
+   question_status:s.question_status,source_snapshot_status:p.source_snapshot?.status};
+ }
+ const r=canonical;
+ if(r)return {case_id:r.case_id,dataset_version:r.case_dataset_version,source_channel:"public_forum",
+  reader_url:r.reader_url,original_source_url:r.report_url,techdocs_url_hint:r.document_url_hint,
+  revision_url:r.revision_url,evidence_report_url:r.evidence_report_url,archive_url:r.archive_url,
+  archive_blob_sha:r.source_snapshot?.archive_blob_sha||"",source_snapshot_sha256:r.source_snapshot?.source_snapshot_sha256||"",
+  document_edition:r.reader_document_edition,reported_version:r.reported_version,installed_version_verified:false,
+  question_status:r.question_origin,source_snapshot_status:r.source_snapshot?.status};
+ return null;
+}
 function drawVision(result,restore=null){
  const p=result.plan,key=JSON.stringify([p.question,p.product,p.version,p.source_urls]);
  if(key!==visualKey){
@@ -223,7 +289,7 @@ function drawVision(result,restore=null){
  drawContextualMedia(result);refreshNarrated();
  $("storyOutput").hidden=false;
  if(!storyController)storyController=ZebraStoryboard.mount($("storyOutput"));
- storyController.update(map,{focus:restore?.node||""});
+ storyController.update(map,{focus:restore?.node||"",caseReference:storyboardCaseReference(result)});
  visualFocus=ZebraVisual.render($("visionOutput"),map,{
   focus:visualFocus,confirmed:visualConfirmed,reported,
   onFocus:id=>{visualFocus=id;drawVision(result,{node:id})},
@@ -254,9 +320,11 @@ function drawVision(result,restore=null){
 const local=location.protocol==="http:"&&["127.0.0.1","localhost"].includes(location.hostname);
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=String(value??"");if(cls)e.className=cls;return e};
 function link(url,label){const e=text("a",label||url);try{const u=new URL(url);if(u.protocol==="https:"&&u.hostname==="techdocs.zebra.com"){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
+function publicProjectLink(url,label){const e=text("a",label);try{const u=new URL(url),allowed=u.protocol==="https:"&&((u.hostname==="zebra-techdocs-practicum.vercel.app"&&u.pathname.startsWith("/document-reader/"))||(u.hostname==="github.com"&&u.pathname.startsWith("/1235357/zebra-public-site-archive/")));if(allowed){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
+function publicForumLink(url,label){const e=text("a",label);try{const u=new URL(url);if(u.protocol==="https:"&&["developer.zebra.com","community.zebra.com"].includes(u.hostname)){e.href=u.href;e.target="_blank";e.rel="noopener noreferrer"}}catch{}return e}
 function addList(parent,items){const list=document.createElement("ul");for(const item of items||[])list.append(text("li",item));parent.append(list)}
 function busy(value){
- for(const id of ["plan","loadExample","loadUnknown","loadPrereq","loadConfig","loadConcept","loadEHS","question","product","version","context","sources","importFile","csvFile","consent"])$(id).disabled=value;
+ for(const id of ["plan","loadExample","loadUnknown","loadPrereq","loadConfig","loadConcept","loadEHS","loadEB","question","product","version","context","sources","importFile","csvFile","consent"])$(id).disabled=value;
  $("evidence").disabled=value||!access;
  for(const id of ["ask","compare"])$(id).disabled=value||!access||!modelEnabled;
  $("fetchCSV").disabled=value;
@@ -329,6 +397,7 @@ function drawAnswers(result){
  $("download").hidden=false;
 }
 async function run(action){
+ if(action!=="plan"&&caseRegisterRecord&&!caseRegisterOriginReviewed){$("status").textContent="Review the linked original forum first post and confirm that the question above reflects it before network or model use.";return}
  if(action!=="plan"&&!access)return;
  if(["guided","compare"].includes(action)&&!modelEnabled)return;
  if(action!=="plan"&&!$("consent").checked){$("status").textContent="Confirm public/approved material before the network request.";return}
@@ -341,6 +410,7 @@ async function run(action){
    const initial=ZebraGuidance.prepare(input),packet=ZebraIntake.offlineEvidence(initial);
    const plan=ZebraGuidance.withEvidence(initial,packet.cards);
    last={schema:"zebra-offline-handoff/v1",mode:packet.mode,plan,offline_evidence:packet,model_attempts:0,model_runs_completed:0,device_tested:false,created_at:new Date().toISOString()};
+   if(caseRegisterRecord&&plan.case_id===caseRegisterRecord.case_id){last.public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed};last.team_review=ZebraIntake.buildZebraTeamReview(caseRegisterRecord,csvRows);teamReviewPacket=last.team_review;renderTeamReview(caseRegisterRecord);last.team_review=teamReviewPacket;if(teamReviewPacket.team_reader_reference)last.team_reader_reference=teamReviewPacket.team_reader_reference}
    if(teamHandoff&&plan.question===teamHandoff.question&&plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;
    drawPlan(plan);drawCards(packet);drawVision(last);$("download").hidden=false;
    $("status").textContent=plan.state==="clarification_required"?"Clarification required. No network or model was used.":packet.cards.length?"Version-matched source cards are ready for inspection. No model was used.":"Guidance plan is ready. No matching cached source; retrieve the official article when connected.";
@@ -348,7 +418,7 @@ async function run(action){
   }
   const response=await fetch("/api/answer-guidance",{method:"POST",headers:{"Content-Type":"application/json","X-Review-Access":access},body:JSON.stringify(input)});
   const result=await response.json();if(epoch!==runEpoch)return;if(!response.ok||!result.ok)throw Error(result.error||"Guidance request failed");
-  last=result;if(teamHandoff&&result.plan.question===teamHandoff.question&&result.plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;drawPlan(result.plan);drawSources(result);drawAnswers(result);drawVision(result);$("download").hidden=false;
+  last=result;if(caseRegisterRecord&&result.plan?.case_id===caseRegisterRecord.case_id){last.public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed};last.team_review=ZebraIntake.buildZebraTeamReview(caseRegisterRecord,csvRows);teamReviewPacket=last.team_review;renderTeamReview(caseRegisterRecord);last.team_review=teamReviewPacket;if(teamReviewPacket.team_reader_reference)last.team_reader_reference=teamReviewPacket.team_reader_reference}if(teamHandoff&&result.plan.question===teamHandoff.question&&result.plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;drawPlan(result.plan);drawSources(result);drawAnswers(result);drawVision(result);$("download").hidden=false;
   $("status").textContent=result.mode==="plan_only"?"Clarification required. No model was called.":result.mode==="evidence_only"?"Official excerpts retrieved. No model was called.":result.model_runs_completed?"Model result returned; inspect candidate claims.":"No usable model result returned. Inspect sources or switch to offline guidance.";
  }catch(e){if(epoch===runEpoch){$("status").textContent=String(e.message).slice(0,300);$("visionOutput").replaceChildren(text("p","No current visual result. Try Offline guidance or correct the input.","vision-empty"))}}finally{if(epoch===runEpoch)busy(false)}
 }
@@ -367,25 +437,136 @@ $("loadConfig").addEventListener("click",()=>{
 $("loadEHS").addEventListener("click",()=>{
  invalidate({clearVersion:true});caseId="";$("question").value="Does hiding the Settings icon in EHS 4.0 restrict Settings access or disable the app?";$("product").value="ehs";$("version").value="4.0";$("context").value="";$("sources").value="";$("consent").checked=false;run("plan")
 });
-function showCSV(csv){
- const result=ZebraIntake.importCSV(csv);csvRows=result.rows;
- const sel=$("csvCase");sel.replaceChildren(text("option","Choose a public case"));
- sel.firstChild.value="";
- for(let i=0;i<csvRows.length;i++){const row=csvRows[i],o=text("option",row.id+" · "+row.title+(row.question?"":" · original question needed"));o.value=String(i);sel.append(o)}
- sel.disabled=!csvRows.length;$("useCSV").disabled=true;
- $("csvStatus").textContent=result.rows.length+" public-ID rows admitted; "+result.skipped_rows+" skipped. "+(result.question_column?"Question column: "+result.question_column+". Origin still needs review.":"No explicit question column; retrieve original question manually.")+" None is declared eligible for blind evaluation.";
+$("loadEB").addEventListener("click",()=>{
+ invalidate({clearVersion:true});caseId="";$("question").value="Where can I obtain ebapi-modules.js for Enterprise Browser 5.6, and which installer path or sample archive should I check?";$("product").value="enterprise-browser";$("version").value="5.6";$("context").value="";$("sources").value="";$("consent").checked=false;run("plan")
+});
+function renderCSVOptions(){
+ const query=$("csvSearch").value.trim().toLowerCase(),sel=$("csvCase"),current=sel.value;
+ csvVisibleIndexes=[];sel.replaceChildren(text("option",query?"No matching cases":"Choose a public case"));sel.firstChild.value="";
+ for(let i=0;i<csvRows.length;i++){
+  const row=csvRows[i],id=row.case_id||row.id,title=row.finding?.feature||row.title||"",question=row.source?.question??row.question??"";
+  const haystack=[id,title,question,row.finding?.description,row.review?.current_decision,row.review?.editorial_disposition].join(" ").toLowerCase();
+  if(query&&!haystack.includes(query))continue;
+  csvVisibleIndexes.push(i);
+  const needsReview=row.source?.question_status==="requires_original_post_review"||row.question_status==="needs_origin_review"||!question;
+  const option=text("option",id+" · "+title+(needsReview?" · first-post review needed":""));option.value=String(i);sel.append(option);
+ }
+ if(current&&csvVisibleIndexes.includes(Number(current)))sel.value=current;
+ sel.disabled=!csvVisibleIndexes.length;$("useCSV").disabled=sel.value==="";
+ $("loadTeamCase").disabled=csvImportKind!=="r62"||!csvRows.some(row=>row.case_id==="ZF-2d4d077ffd880919");
+ if(!csvVisibleIndexes.length)sel.firstChild.textContent=query?"No matching cases":"No cases loaded";
 }
+function renderTeamReview(row){
+ const packet=ZebraIntake.buildZebraTeamReview(row,csvRows);teamReviewPacket=packet;
+ const out=$("teamReviewOutput");out.replaceChildren();out.hidden=false;
+ const header=text("div","","team-review-head");
+ header.append(text("h3","Team review · "+packet.case_id),text("span",packet.dataset_version+" · read-only source","team-review-state"));
+ out.append(header,text("p","Current decision: "+(packet.review_state.current_decision||"not recorded")+" · Revision: "+(packet.review_state.revision_status||"not recorded"),"team-review-state"));
+ const grid=text("div","","team-review-grid");
+ const gaps=text("section","","team-review-card");gaps.append(text("h3","Evidence still needed"));
+ if(packet.evidence_gaps.length){
+  const list=text("div","","team-review-gaps");
+  for(const gap of packet.evidence_gaps){const item=text("div","","team-review-gap");item.append(text("strong",gap.label),text("span",gap.detail));list.append(item)}
+  gaps.append(list);
+ }else gaps.append(text("p","No register-level gaps were detected. This does not establish source applicability or device validation.","muted"));
+ const answer=text("section","","team-review-card");answer.append(text("h3","Answer-side draft"),text("p","Clarification-first wording · not a verified technical answer","team-review-state"),text("pre",packet.answer_guidance_draft));
+ const writer=text("section","","team-review-card");writer.append(text("h3","Writer feedback"),text("p","Finding: "+packet.writer_feedback.finding));
+ if(packet.writer_feedback.proposed_action)writer.append(text("p","Team's proposed action (not approved): "+packet.writer_feedback.proposed_action,"muted"));
+ addList(writer,packet.writer_feedback.suggestions);
+ const related=text("section","","team-review-card");related.append(text("h3","Related cases and review contrasts"),text("p","Same-product/overlap matches are discovery leads, not proof of a recurring defect.","team-review-state"));
+ const relatedList=text("div","","team-review-cases");
+ const addCase=(item,kind)=>{
+  const line=text("div","","team-review-case");
+  const meta=text("div");meta.append(text("strong",item.case_id+" · "+item.feature),text("p",kind+" · "+(item.current_decision||"no decision recorded"),"team-review-state"));
+  if(item.shared_evidence_report)meta.append(text("p","Shares an evidence/report URL; not independent corroboration.","muted"));
+  else if(item.shared_terms?.length)meta.append(text("p","Shared terms: "+item.shared_terms.join(", "),"muted"));
+  const open=document.createElement("button");open.type="button";open.textContent="Open case";open.addEventListener("click",()=>{
+   $("csvSearch").value="";renderCSVOptions();const index=csvRows.findIndex(candidate=>candidate.case_id===item.case_id);
+   if(index>=0){$("csvCase").value=String(index);$("useCSV").disabled=false;$("useCSV").click();$("teamWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
+  });
+  line.append(meta,open);relatedList.append(line);
+ };
+ packet.related_cases.forEach(item=>addCase(item,item.decision_family!==packet.review_state.decision_family?"Review contrast":"Related case"));
+ packet.contrasting_review_cases.forEach(item=>addCase(item,"Review contrast"));
+ if(!packet.related_cases.length&&!packet.contrasting_review_cases.length)relatedList.append(text("p","No same-product cases with enough overlap were found in this snapshot.","muted"));
+ related.append(relatedList);
+ grid.append(gaps,answer,writer,related);
+ const teamReader=ZebraTeamVisual.handoff("dw62-intent-receiver");
+ if(teamReader&&teamReader.case_id===row.case_id){
+  packet.team_reader_reference=teamReader;
+  const readerCard=text("section","","team-review-card");
+  readerCard.append(text("h3","Existing Team Reader binding"),text("p","Canonical case ID matches the published reader. Reported runtime: "+teamReader.reported_version+" · TechDocs edition hint: "+teamReader.reader_document_edition,"team-review-state"));
+  readerCard.append(text("p","Original snapshot: "+teamReader.source_snapshot.status+" · pinned archive commit "+teamReader.source_snapshot.archive_commit,"muted"));
+  if(teamReader.reader_url)readerCard.append(publicProjectLink(teamReader.reader_url,"Open Team Reader"));
+  if(teamReader.archive_url)readerCard.append(publicProjectLink(teamReader.archive_url,"Open pinned original snapshot"));
+  if(teamReader.evidence_report_url)readerCard.append(publicProjectLink(teamReader.evidence_report_url,"Open Team Reader evidence report"));
+  if(teamReader.report_url)readerCard.append(publicForumLink(teamReader.report_url,"Open original public report"));
+  grid.append(readerCard);
+ }
+ out.append(grid);
+ $("downloadTeamReview").hidden=false;
+}
+function showCSV(csv){
+ let result;
+ if(ZebraIntake.isZebraCaseRegisterCSV(csv)){
+  result=ZebraIntake.adaptZebraCaseRegisterCSV(csv);
+  csvRows=result.rows.filter(row=>row.source.channel==="public_forum");
+  csvImportKind="r62";
+ }else{
+  result=ZebraIntake.importCSV(csv);
+  csvRows=result.rows;
+  csvImportKind="legacy";
+ }
+ renderCSVOptions();
+ if(csvImportKind==="r62"){
+  $("csvStatus").textContent=csvRows.length+" public-forum cases loaded from "+result.source_dataset+"; "+result.counts.historical_external_reference+" historical external references excluded. Invalid URL rows: "+result.counts.invalid_url_rows+". Shared evidence-report groups: "+result.counts.shared_evidence_report_groups+". Case summaries require original first-post review; no rows are eligible for blind evaluation.";
+ }else{
+  $("csvStatus").textContent=result.rows.length+" public-ID rows admitted; "+result.skipped_rows+" skipped. "+(result.question_column?"Question column: "+result.question_column+". Origin still needs review.":"No explicit question column; retrieve original question manually.")+" None is declared eligible for blind evaluation.";
+ }
+}
+$("csvSearch").addEventListener("input",renderCSVOptions);
 $("csvCase").addEventListener("change",()=>{$("useCSV").disabled=$("csvCase").value===""});
 $("useCSV").addEventListener("click",async()=>{
  const row=csvRows[Number($("csvCase").value)];if(!row||$("csvCase").value==="")return;
  invalidate({clearVersion:true});const epoch=runEpoch;
  const archive=await archiveContext();
  if(epoch!==runEpoch)return;
+ if(csvImportKind==="r62"){
+  const draft=ZebraIntake.toZebraCaseGuidanceDraft(row);
+  const context=ZebraIntake.publicCaseContext({id:row.case_id,forum_url:row.source.url,source_urls:row.documentation.target_url?[row.documentation.target_url]:[]},archive);
+  const reader=ZebraTeamVisual.handoff("dw62-intent-receiver"),matchedReader=reader?.case_id===row.case_id?reader:null;
+  const importedProduct=context.product||matchedReader?.product||"";
+  const importedVersionContext=context.version_context?.kind!=="unknown"?context.version_context:(matchedReader?.version_context||context.version_context||{kind:"unknown"});
+  const importedDocumentHint=draft.document_url_hint||context.document_url_hint||matchedReader?.document_url_hint||"";
+  caseId=row.case_id;caseRegisterRecord=row;caseRegisterOriginReviewed=false;caseRegisterSelectedProduct="";
+  $("question").value=draft.question;$("context").value=matchedReader?.context||"";$("version").value="";$("sources").value="";$("consent").checked=false;
+  $("product").value=importedProduct;setImportedVersionContext({product:importedProduct,document_url_hint:importedDocumentHint,version_context:importedVersionContext});
+  const box=$("caseOrigin");box.replaceChildren(
+   text("p","This is a case-register summary, not a verified verbatim first post. Review the linked original post before network or model use."),
+   text("p","Case ID: "+row.case_id+" · Dataset: "+row.provenance.dataset_version),
+   text("p","Product hint: "+(row.product_hint||"not resolved")+" · Ask & Guide support: "+(row.guidance_product_supported?"supported":"not established")),
+   text("p","Documentation edition hint: "+(row.documentation.edition||"not recorded")+" · Problem version (unverified): "+(row.problem_context.reported_version||"not recorded")),
+   text("p","Revision status: "+row.review.revision_status+" · Editorial disposition: "+row.review.editorial_disposition+" · Current decision: "+row.review.current_decision),
+   text("p","Artifact acquisition: "+row.artifact_acquisition.status+" · Device/model validation: "+(row.problem_context.device_validation||"not recorded"))
+  );
+  if(row.source.url)box.append(publicForumLink(row.source.url,"Open original forum post / archived source"));
+  if(row.documentation.target_url)box.append(link(row.documentation.target_url,"Open candidate official TechDocs section"));
+  if(row.documentation.revision_url)box.append(publicProjectLink(row.documentation.revision_url,"Open marked revision preview"));
+  if(row.documentation.evidence_report_url)box.append(publicProjectLink(row.documentation.evidence_report_url,"Open evidence and provenance report"));
+  if(row.provenance.shared_evidence_report_case_ids?.length>1)box.append(text("p","Shared evidence/report page with: "+row.provenance.shared_evidence_report_case_ids.join(", ")+". Do not count this as independent corroboration."));
+  const label=text("label","I checked the linked original first post and confirmed the question above reflects it.","check");
+  const confirm=document.createElement("input");confirm.type="checkbox";confirm.addEventListener("change",()=>{caseRegisterOriginReviewed=confirm.checked});
+  label.prepend(confirm);box.append(label);
+  caseRegisterSelectedProduct=$("product").value;
+  renderTeamReview(row);
+  run("plan");return;
+ }
  const context=ZebraIntake.publicCaseContext(row,archive);
- caseId=row.id;$("question").value=row.question;$("context").value="";$("version").value="";$("sources").value=ZebraGuidance.documentHint(context.document_url_hint)?.product_supported?context.document_url_hint:"";$("consent").checked=false;
+ caseId=row.id;caseRegisterRecord=null;caseRegisterOriginReviewed=false;
+ $("question").value=row.question;$("context").value="";$("version").value="";$("sources").value=ZebraGuidance.documentHint(context.document_url_hint)?.product_supported?context.document_url_hint:"";$("consent").checked=false;
  $("product").value=context.product;setImportedVersionContext(context);
  const box=$("caseOrigin");box.replaceChildren(text("p",row.question?"Confirm this is the original user question, not an editorial summary.":"Original question missing. Read the linked report and enter the public question yourself."));
- if(row.forum_url){const a=text("a","Open source forum report");a.href=row.forum_url;a.target="_blank";a.rel="noopener noreferrer";box.append(a)}
+ if(row.forum_url)box.append(publicForumLink(row.forum_url,"Open source forum report"));
  if(!archive)box.append(text("p","First-post context is unavailable here. You can enter the reported context from the original post."));
  run("plan");
 });
@@ -393,6 +574,12 @@ $("csvFile").addEventListener("change",async()=>{try{const f=$("csvFile").files?
 $("fetchCSV").addEventListener("click",async()=>{
  $("csvStatus").textContent="Loading the published public case export…";
  try{const r=await fetch(access?"/api/public-cases":"https://zebra-techdocs-practicum.vercel.app/document-reader/zebra-cases.csv",{redirect:"error",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error("Published CSV unavailable");const raw=access?(await r.json()).csv:await r.text();showCSV(raw)}catch(e){$("csvStatus").textContent="Unable to load the published export in this environment. Import the team's downloaded CSV instead."}
+});
+$("loadTeamCase").addEventListener("click",()=>{
+ const index=csvRows.findIndex(row=>row.case_id==="ZF-2d4d077ffd880919");
+ if(index<0){$("csvStatus").textContent="The canonical Team Reader case is not present in this imported register snapshot.";return}
+ $("csvSearch").value="";renderCSVOptions();$("csvCase").value=String(index);$("useCSV").disabled=false;$("useCSV").click();
+ $("teamWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("importFile").addEventListener("change",async()=>{
  const file=$("importFile").files?.[0];if(!file)return;try{
@@ -410,27 +597,45 @@ $("importFile").addEventListener("change",async()=>{
  }catch(e){$("importStatus").textContent=e.message}
 });
 $("download").addEventListener("click",()=>{if(!last)return;const b=new Blob([JSON.stringify(last,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(b),a=document.createElement("a");a.href=url;a.download="zebra-answer-"+(last.run_id||"plan")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$("downloadTeamReview").addEventListener("click",()=>{if(!teamReviewPacket)return;const packet={...teamReviewPacket,operator_confirmation:{original_question_reviewed:caseRegisterOriginReviewed,answer_run_included:last?.plan?.case_id===teamReviewPacket.case_id?last:null},exported_at:new Date().toISOString()};const blob=new Blob([JSON.stringify(packet,null,2)+"\\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="zebra-team-review-"+teamReviewPacket.case_id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 for(const id of ["question","product","version","context","sources","caseKind","installedRelease","targetConfig","applicability"])$(id).addEventListener("input",()=>{
- const changedCase=id==="question";
- const changedProduct=id==="product"&&matchedProduct&&$("product").value!==matchedProduct;
- if(changedCase){caseId="";$("caseOrigin").replaceChildren()}
+ const changedQuestion=id==="question",changedContext=id==="context";
+ const changedCase=changedQuestion||changedContext;
+ let changedProduct=id==="product"&&matchedProduct&&$("product").value!==matchedProduct;
+ if(id==="product"&&caseRegisterRecord){
+  if(!caseRegisterSelectedProduct)caseRegisterSelectedProduct=$("product").value;
+  else if($("product").value!==caseRegisterSelectedProduct)changedProduct=true;
+ }
+ if(changedContext||changedProduct||(changedQuestion&&!caseRegisterRecord))caseId="";
+ if(changedQuestion&&caseRegisterRecord){
+  caseRegisterOriginReviewed=false;
+  const confirm=$("caseOrigin").querySelector('input[type="checkbox"]');if(confirm)confirm.checked=false;
+ }
+ if(changedQuestion&&!caseRegisterRecord)$("caseOrigin").replaceChildren();
  if(changedProduct){
   $("installedRelease").value="";matchedVersionContext=null;matchedProduct="";
  }
  if(id!=="applicability")$("applicability").checked=false;
  syncVersionFields();
  const keepTeam=!!teamHandoff&&$("question").value.trim()===teamHandoff.question&&$("context").value.trim()===teamHandoff.context&&$("product").value===teamHandoff.product;
- invalidate({keepTeam,clearVersion:changedCase});
+ const keepCaseRegister=!!caseRegisterRecord&&!changedContext&&!changedProduct;
+ invalidate({keepTeam,keepCaseRegister,clearVersion:(changedQuestion&&!caseRegisterRecord)||!!changedProduct});
 });
 function loadTeamReference(){
  if(!location.search)return false;
  const key=ZebraTeamVisual.keyFromSearch(location.search),packet=ZebraTeamVisual.handoff(key);
  if(!packet){$("teamNotice").hidden=false;$("teamNotice").textContent="No reviewed team reader reference matches this link. Enter a question yourself.";return true}
- invalidate({clearVersion:true});caseId="";teamHandoff=packet;
+ invalidate({clearVersion:true});caseId=packet.case_id||"";teamHandoff=packet;
  $("question").value=packet.question;$("product").value=packet.product;$("version").value="";$("sources").value="";$("context").value=packet.context;$("consent").checked=false;
- setImportedVersionContext({product:packet.product,document_url_hint:"",version_context:{kind:"runtime",reported_installed_version:packet.reported_version}});
+ setImportedVersionContext({product:packet.product,document_url_hint:packet.document_url_hint||"",version_context:packet.version_context||{kind:"runtime",reported_installed_version:packet.reported_version}});
  const notice=$("teamNotice");notice.hidden=false;
  notice.append(text("strong","Historical public report · not your device"),text("p","Reported installed version: "+packet.reported_version+". Team document edition: "+packet.reader_document_edition+". Confirm the applicable documentation edition and source; neither has been automatically established for this answer run."));
+ notice.append(text("p","Canonical case: "+caseId+" · Dataset: "+packet.case_dataset_version,"muted"));
+ if(packet.case_register_question)notice.append(text("p","Case-register summary: "+packet.case_register_question,"muted"));
+ if(packet.document_url_hint)notice.append(link(packet.document_url_hint,"Open candidate TechDocs edition"));
+ if(packet.revision_url)notice.append(publicProjectLink(packet.revision_url,"Open marked revision preview"));
+ if(packet.evidence_report_url)notice.append(publicProjectLink(packet.evidence_report_url,"Open evidence and provenance report"));
+ if(packet.archive_url)notice.append(publicProjectLink(packet.archive_url,"Open pinned original-source archive"));
  const a=text("a","Return to contextual visual companion");a.href="visual-companion.html?reader="+encodeURIComponent(key);notice.append(a);
  return false;
 }
