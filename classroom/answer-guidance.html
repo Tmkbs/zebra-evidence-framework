@@ -253,6 +253,28 @@ function drawContextualMedia(result){
   question.append(options,feedback,text("p","Optional self-check only; this is not measured learning effectiveness or a model evaluation.","muted"));out.append(question)
  }
 }
+function storyboardCaseReference(result){
+ const row=result.public_case_register_reference?.case;
+ if(row){
+  const p=row.provenance||{},s=row.source||{},d=row.documentation||{},context=row.problem_context||{};
+  return {case_id:row.case_id,dataset_version:p.dataset_version,source_channel:s.channel,
+   reader_url:d.revision_url,original_source_url:s.url,techdocs_url_hint:d.target_url,
+   revision_url:d.revision_url,evidence_report_url:d.evidence_report_url,
+   archive_url:p.source_snapshot?.archive_url||"",archive_blob_sha:p.source_snapshot?.archive_blob_sha||"",
+   source_snapshot_sha256:p.source_snapshot?.source_snapshot_sha256||"",
+   document_edition:d.edition,reported_version:context.reported_version,
+   installed_version_verified:context.installed_version_verified,
+   question_status:s.question_status,source_snapshot_status:p.source_snapshot?.status};
+ }
+ const r=result.team_reader_reference;
+ if(r)return {case_id:r.case_id,dataset_version:r.case_dataset_version,source_channel:"public_forum",
+  reader_url:r.reader_url,original_source_url:r.report_url,techdocs_url_hint:r.document_url_hint,
+  revision_url:r.revision_url,evidence_report_url:r.evidence_report_url,archive_url:r.archive_url,
+  archive_blob_sha:r.source_snapshot?.archive_blob_sha||"",source_snapshot_sha256:r.source_snapshot?.source_snapshot_sha256||"",
+  document_edition:r.reader_document_edition,reported_version:r.reported_version,installed_version_verified:false,
+  question_status:r.question_origin,source_snapshot_status:r.source_snapshot?.status};
+ return null;
+}
 function drawVision(result,restore=null){
  const p=result.plan,key=JSON.stringify([p.question,p.product,p.version,p.source_urls]);
  if(key!==visualKey){
@@ -266,7 +288,7 @@ function drawVision(result,restore=null){
  drawContextualMedia(result);refreshNarrated();
  $("storyOutput").hidden=false;
  if(!storyController)storyController=ZebraStoryboard.mount($("storyOutput"));
- storyController.update(map,{focus:restore?.node||""});
+ storyController.update(map,{focus:restore?.node||"",caseReference:storyboardCaseReference(result)});
  visualFocus=ZebraVisual.render($("visionOutput"),map,{
   focus:visualFocus,confirmed:visualConfirmed,reported,
   onFocus:id=>{visualFocus=id;drawVision(result,{node:id})},
