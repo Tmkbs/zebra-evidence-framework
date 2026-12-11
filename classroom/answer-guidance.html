@@ -363,7 +363,7 @@ async function run(action){
    const initial=ZebraGuidance.prepare(input),packet=ZebraIntake.offlineEvidence(initial);
    const plan=ZebraGuidance.withEvidence(initial,packet.cards);
    last={schema:"zebra-offline-handoff/v1",mode:packet.mode,plan,offline_evidence:packet,model_attempts:0,model_runs_completed:0,device_tested:false,created_at:new Date().toISOString()};
-   if(caseRegisterRecord&&plan.case_id===caseRegisterRecord.case_id){last.public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed};last.team_review=ZebraIntake.buildZebraTeamReview(caseRegisterRecord,csvRows);teamReviewPacket=last.team_review;renderTeamReview(caseRegisterRecord)}
+   if(caseRegisterRecord&&plan.case_id===caseRegisterRecord.case_id){last.public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed};last.team_review=ZebraIntake.buildZebraTeamReview(caseRegisterRecord,csvRows);teamReviewPacket=last.team_review;renderTeamReview(caseRegisterRecord);if(teamReviewPacket.team_reader_reference)last.team_reader_reference=teamReviewPacket.team_reader_reference}
    if(teamHandoff&&plan.question===teamHandoff.question&&plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;
    drawPlan(plan);drawCards(packet);drawVision(last);$("download").hidden=false;
    $("status").textContent=plan.state==="clarification_required"?"Clarification required. No network or model was used.":packet.cards.length?"Version-matched source cards are ready for inspection. No model was used.":"Guidance plan is ready. No matching cached source; retrieve the official article when connected.";
@@ -371,7 +371,7 @@ async function run(action){
   }
   const response=await fetch("/api/answer-guidance",{method:"POST",headers:{"Content-Type":"application/json","X-Review-Access":access},body:JSON.stringify(input)});
   const result=await response.json();if(epoch!==runEpoch)return;if(!response.ok||!result.ok)throw Error(result.error||"Guidance request failed");
-  last=result;if(caseRegisterRecord&&result.plan?.case_id===caseRegisterRecord.case_id){last.public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed};last.team_review=ZebraIntake.buildZebraTeamReview(caseRegisterRecord,csvRows);teamReviewPacket=last.team_review;renderTeamReview(caseRegisterRecord)}if(teamHandoff&&result.plan.question===teamHandoff.question&&result.plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;drawPlan(result.plan);drawSources(result);drawAnswers(result);drawVision(result);$("download").hidden=false;
+  last=result;if(caseRegisterRecord&&result.plan?.case_id===caseRegisterRecord.case_id){last.public_case_register_reference={case:caseRegisterRecord,origin_reviewed_by_operator:caseRegisterOriginReviewed};last.team_review=ZebraIntake.buildZebraTeamReview(caseRegisterRecord,csvRows);teamReviewPacket=last.team_review;renderTeamReview(caseRegisterRecord);if(teamReviewPacket.team_reader_reference)last.team_reader_reference=teamReviewPacket.team_reader_reference}if(teamHandoff&&result.plan.question===teamHandoff.question&&result.plan.context===teamHandoff.context)last.team_reader_reference=teamHandoff;drawPlan(result.plan);drawSources(result);drawAnswers(result);drawVision(result);$("download").hidden=false;
   $("status").textContent=result.mode==="plan_only"?"Clarification required. No model was called.":result.mode==="evidence_only"?"Official excerpts retrieved. No model was called.":result.model_runs_completed?"Model result returned; inspect candidate claims.":"No usable model result returned. Inspect sources or switch to offline guidance.";
  }catch(e){if(epoch===runEpoch){$("status").textContent=String(e.message).slice(0,300);$("visionOutput").replaceChildren(text("p","No current visual result. Try Offline guidance or correct the input.","vision-empty"))}}finally{if(epoch===runEpoch)busy(false)}
 }
@@ -403,6 +403,7 @@ function renderCSVOptions(){
  }
  if(current&&csvVisibleIndexes.includes(Number(current)))sel.value=current;
  sel.disabled=!csvVisibleIndexes.length;$("useCSV").disabled=sel.value==="";
+ $("loadTeamCase").disabled=csvImportKind!=="r62"||!csvRows.some(row=>row.case_id==="ZF-2d4d077ffd880919");
  if(!csvVisibleIndexes.length)sel.firstChild.textContent=query?"No matching cases":"No cases loaded";
 }
 function renderTeamReview(row){
@@ -439,7 +440,20 @@ function renderTeamReview(row){
  packet.contrasting_review_cases.forEach(item=>addCase(item,"Different editorial decision"));
  if(!packet.related_cases.length&&!packet.contrasting_review_cases.length)relatedList.append(text("p","No same-product cases with enough overlap were found in this snapshot.","muted"));
  related.append(relatedList);
- grid.append(gaps,answer,writer,related);out.append(grid);
+ grid.append(gaps,answer,writer,related);
+ const teamReader=ZebraTeamVisual.handoff("dw62-intent-receiver");
+ if(teamReader&&teamReader.case_id===row.case_id){
+  packet.team_reader_reference=teamReader;
+  const readerCard=text("section","","team-review-card");
+  readerCard.append(text("h3","Existing Team Reader binding"),text("p","Canonical case ID matches the published reader. Reported runtime: "+teamReader.reported_version+" · TechDocs edition hint: "+teamReader.reader_document_edition,"team-review-state"));
+  readerCard.append(text("p","Original snapshot: "+teamReader.source_snapshot.status+" · pinned archive commit "+teamReader.source_snapshot.archive_commit,"muted"));
+  if(teamReader.reader_url)readerCard.append(publicProjectLink(teamReader.reader_url,"Open Team Reader"));
+  if(teamReader.archive_url)readerCard.append(publicProjectLink(teamReader.archive_url,"Open pinned original snapshot"));
+  if(teamReader.evidence_report_url)readerCard.append(publicProjectLink(teamReader.evidence_report_url,"Open Team Reader evidence report"));
+  if(teamReader.report_url)readerCard.append(publicForumLink(teamReader.report_url,"Open original public report"));
+  grid.append(readerCard);
+ }
+ out.append(grid);
  $("downloadTeamReview").hidden=false;
 }
 function showCSV(csv){
@@ -470,9 +484,13 @@ $("useCSV").addEventListener("click",async()=>{
  if(csvImportKind==="r62"){
   const draft=ZebraIntake.toZebraCaseGuidanceDraft(row);
   const context=ZebraIntake.publicCaseContext({id:row.case_id,forum_url:row.source.url,source_urls:row.documentation.target_url?[row.documentation.target_url]:[]},archive);
+  const reader=ZebraTeamVisual.handoff("dw62-intent-receiver"),matchedReader=reader?.case_id===row.case_id?reader:null;
+  const importedProduct=context.product||matchedReader?.product||"";
+  const importedVersionContext=context.version_context?.kind!=="unknown"?context.version_context:(matchedReader?.version_context||context.version_context||{kind:"unknown"});
+  const importedDocumentHint=draft.document_url_hint||context.document_url_hint||matchedReader?.document_url_hint||"";
   caseId=row.case_id;caseRegisterRecord=row;caseRegisterOriginReviewed=false;caseRegisterSelectedProduct="";
-  $("question").value=draft.question;$("context").value="";$("version").value="";$("sources").value="";$("consent").checked=false;
-  $("product").value=context.product||"";setImportedVersionContext({product:context.product||"",document_url_hint:draft.document_url_hint||context.document_url_hint||"",version_context:context.version_context||{kind:"unknown"}});
+  $("question").value=draft.question;$("context").value=matchedReader?.context||"";$("version").value="";$("sources").value="";$("consent").checked=false;
+  $("product").value=importedProduct;setImportedVersionContext({product:importedProduct,document_url_hint:importedDocumentHint,version_context:importedVersionContext});
   const box=$("caseOrigin");box.replaceChildren(
    text("p","This is a case-register summary, not a verified verbatim first post. Review the linked original post before network or model use."),
    text("p","Case ID: "+row.case_id+" · Dataset: "+row.provenance.dataset_version),
@@ -506,6 +524,12 @@ $("csvFile").addEventListener("change",async()=>{try{const f=$("csvFile").files?
 $("fetchCSV").addEventListener("click",async()=>{
  $("csvStatus").textContent="Loading the published public case export…";
  try{const r=await fetch(access?"/api/public-cases":"https://zebra-techdocs-practicum.vercel.app/document-reader/zebra-cases.csv",{redirect:"error",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error("Published CSV unavailable");const raw=access?(await r.json()).csv:await r.text();showCSV(raw)}catch(e){$("csvStatus").textContent="Unable to load the published export in this environment. Import the team's downloaded CSV instead."}
+});
+$("loadTeamCase").addEventListener("click",()=>{
+ const index=csvRows.findIndex(row=>row.case_id==="ZF-2d4d077ffd880919");
+ if(index<0){$("csvStatus").textContent="The canonical Team Reader case is not present in this imported register snapshot.";return}
+ $("csvSearch").value="";renderCSVOptions();$("csvCase").value=String(index);$("useCSV").disabled=false;$("useCSV").click();
+ $("teamWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("importFile").addEventListener("change",async()=>{
  const file=$("importFile").files?.[0];if(!file)return;try{
