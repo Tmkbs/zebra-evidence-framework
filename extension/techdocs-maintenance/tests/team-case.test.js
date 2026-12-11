@@ -12,7 +12,7 @@ test('the published team reader maps to the checked handoff without permitting c
   assert.equal(pilot.record.reported_version,'6.2.23');
   assert.equal(pilot.record.reader_document_edition,'6.2');
   assert.deepEqual(pilot.record.source_urls,[]);
-  assert.equal(pilot.guide,'http://127.0.0.1:3000/answer-guidance.html?reader=dw62-intent-receiver');
+  assert.equal(pilot.guide,'http://127.0.0.1:3000/answer-guidance.html?reader=dw62-intent-receiver#teamWorkspace');
   assert.throws(()=>checkSource(reader.reader_url));
 });
 
