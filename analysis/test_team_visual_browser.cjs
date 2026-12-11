@@ -10,6 +10,16 @@ const guideChecks=`<script>
 (async()=>{
  const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
  try{
+  const customerDecision=document.getElementById("customerDecision");
+  ensure(customerDecision,"Current customer decision brief section is missing from Ask & Guide");
+  ensure(customerDecision.querySelector('a[href*="Zebra_Client_Decision_Brief.md"]'),"Editable customer brief link is missing");
+  ensure(customerDecision.querySelector('a[href*="Zebra_Client_Decision_Brief.pdf"]'),"Two-page customer brief link is missing");
+  ensure(customerDecision.querySelector('a[href*="#live-techdocs-audit"]'),"Nine-finding TechDocs audit link is missing");
+  const decisionText=customerDecision.textContent;
+  for(const title of ["StageNow 5.14 File Manager","DataWedge 15.0 · Get Scanner Status","DataWedge 15.0 · Get Config"])ensure(decisionText.includes(title),"Priority writer finding missing: "+title);
+  ensure(decisionText.includes("31 candidate editorial actions are review decisions, not approved edits or measured defect rates"),"Editorial candidates were not bounded");
+  ensure(decisionText.includes("limited writer review and a support pilot, not production rollout"),"Customer decision boundary is missing");
+  ensure(document.documentElement.scrollWidth<=innerWidth+3,"Customer decision section overflows the viewport");
   const headers=Object.values(ZebraIntake.ZEBRA_CASE_COLUMNS),q=String.fromCharCode(34);
   const encode=v=>headers.map(h=>q+String(v[h]||"").replaceAll(q,q+q)+q).join(",");
   const publicRow={"Case ID":"ZF-2d4d077ffd880919","Feature / Component":"DataWedge · Intent Output","Documentation Finding":"Receiver filter and Intent Output delivery need review","Target TechDocs Page / Section":"https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput","Evidence & Missing Content":"Separate ADB test broadcast from DataWedge scan delivery; confirm receiver context and profile output","Original draft TechDocs Action":"Clarify Intent Output receiver requirements","Source type":"Public forum","Question":"A developer reported that their receiver accepted a separate test broadcast, but did not receive scan output on a TC700K.","Source URL":"https://developer.zebra.com/content/datawedge-broadcast-intents-are-not-being-delivered","Revision URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html#receiving-app-intent-filter","Evidence / report URL":"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/provenance.html","Documentation version":"DataWedge 6.2","Problem version":"Reported DataWedge 6.2.23; Android 6.0.1; TC700K. Not independently verified.","Coverage":"Archived partial copy of original post","Issue assessment":"Reported symptom; root cause unresolved","Revision status":"Proposed; not approved","Device / model validation":"NOT_RUN","Dataset version":"public-table-20261120-r62","Projection checked UTC":"2026-11-19","Editorial disposition":"Review candidate","Current review decision":"Hold for review"};
