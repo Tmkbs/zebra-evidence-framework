@@ -155,7 +155,7 @@ test("builds a case-keyed team review with evidence gaps, safe answer draft and 
  assert.ok(packet.evidence_gaps.some(g=>g.id==="artifact_receipt"));
  assert.ok(packet.evidence_gaps.some(g=>g.id==="revision_receipt"));
  assert.ok(packet.evidence_gaps.some(g=>g.id==="device_validation"));
- assert.match(packet.answer_guidance_draft,/does not independently establish a root cause/i);
+ assert.match(packet.answer_guidance_draft,/not a verified verbatim question or a confirmed root cause/i);
  assert.ok(packet.writer_feedback.suggestions.length>=4);
  assert.ok(packet.related_cases.some(x=>x.case_id===related.case_id&&x.shared_evidence_report));
  assert.ok(packet.contrasting_review_cases.some(x=>x.case_id===related.case_id));
