@@ -64,6 +64,15 @@ The published CSV import in Ask & Guide now detects the 21-column r62 workbook a
 
 The initial plan is offline and model-free. Evidence retrieval and model actions are blocked until the operator checks the original first post and confirms that the question text reflects it. The separate public-material consent and source-applicability checks still apply. If the question is edited, origin review resets; the case ID remains as source lineage until the context or product is changed. The full normalized register row and operator review flag are retained in the exported handoff.
 
+## Adjacent experiments in the public archive
+
+Two separate open pull requests in `1235357/zebra-public-site-archive` are authored from the Tmkbs account and target the public archive. They are related research artifacts, not changes to the private practicum application:
+
+- [PR #2 — DataWedge official-document retrieval experiment](https://github.com/1235357/zebra-public-site-archive/pull/2) contains a fixed 12-case DataWedge set (3 archived forum questions and 9 controls), eight short paraphrased, version-pinned TechDocs passages, BM25 top-three retrieval, and a narrow rule-based answer baseline. Its recorded 12/12 label match and 11/11 retrieval checks are regression results for that small fixed set, not an LLM accuracy estimate, a full-page TechDocs index, or device validation. The evidence records are paraphrases, not official source bytes.
+- [PR #5 — Portable Evidence Framework and optional localhost lab adapter](https://github.com/1235357/zebra-public-site-archive/pull/5) contains a static review workbench and an optional Python localhost bridge for an OpenAI-compatible endpoint. It sends an editorial case summary and links, not fetched official-document bytes; captured model responses remain unreviewed. The PR explicitly does not establish a live campus/VPN run, private application change, Vercel deployment, or customer acceptance.
+
+The current `zebra-evidence-framework` PR #39 is a separate read-only consumer workspace over the r62 case register. It preserves canonical case IDs and provenance, and adds an answer-side planning/review surface; it does not import the PR #2 paraphrase corpus as authoritative evidence or claim that the older Python adapter is its runtime. Keep these experiments separate until maintainers agree on shared schema, source receipts, review ownership, and reuse rights. The useful integration seam is the stable case ID plus versioned source provenance, not a second copy of the case register.
+
 ## Ownership boundary
 
 - Zhentong's practicum owns the case register, public research portal, writer revision previews, and its editorial review state.
