@@ -43,7 +43,7 @@ test("normalizes a case-linked video receipt with stable IDs, scoped references 
  assert.equal(normalized.runtime_context.installed_version_verified,false);
  for(const role of ["reader_record","original_question","official_techdocs_target_hint","revision_preview","evidence_report","archive_snapshot"])
   assert.ok(normalized.evidence_references.some(x=>x.role===role),role);
- const partial=S.normalizeCaseReference({...reference,evidence_report_url:"",withhold_full_clip:true});
+ const partial=S.normalizeCaseReference({...reference,evidence_report_url:""});
  assert.equal(partial.complete,false);assert.deepEqual(partial.missing_reference_roles,["evidence_report"]);
  assert.equal(partial.withhold_full_clip,true);
  const untrusted=S.normalizeCaseReference({...reference,original_source_url:"https://evil.example/private"});
@@ -53,7 +53,7 @@ test("withholds a full case-linked clip when a required evidence reference is mi
  const reference={case_id:"ZF-2d4d077ffd880919",dataset_version:"public-table-20261120-r62",
   reader_url:"https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html",
   original_source_url:"https://developer.zebra.com/content/datawedge-broadcast-intents-are-not-being-delivered",
-  evidence_report_url:"",withhold_full_clip:true};
+  evidence_report_url:""};
  await assert.rejects(S.renderClip(maps.at(-1),{caseReference:reference}),/Full case-linked video withheld/);
 });
 test("clip plans retain forum and secondary-summary provenance, without inventing official evidence",()=>{
