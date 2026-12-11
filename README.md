@@ -45,7 +45,13 @@ The two intake channels share one evidence and answer workflow. The current prot
 - [Evolutionary strategy experiment](analysis/STRATEGY_EVOLUTION.md): bounded experimental search over existing response strategies; no automatic promotion.
 - [Zhentong case-register integration contract](integration/ZHENTONG_CASE_REGISTER_CONTRACT.md) and [shared browser/Node adapter](classroom/guidance-intake.js): maps the 57-record public r62 register, preserves original IDs/provenance, and keeps documentation editions separate from reported runtime versions. The [Node wrapper and tests](analysis/zebra-case-register.cjs) exercise the same implementation.
 
-## Verified software status
+## Current PR #39 validation
+
+At engineering-review commit `acbcbed0413183511a35c70441d2498b470a7c33`, [Classroom QA run #48685544259](https://github.com/Tmkbs/zebra-evidence-framework/actions/runs/48685544259) passed all three jobs and [Paired Review QA run #48685544276](https://github.com/Tmkbs/zebra-evidence-framework/actions/runs/48685544276) passed. The checks include **14/14** case-register helper tests, **16/16** extension tests, Chromium workspace/navigation tests, contextual-video encode/decode, and narrated reproduction.
+
+The CI-built [unpacked Manifest V3 extension](https://github.com/Tmkbs/zebra-evidence-framework/actions/runs/48685544259/artifacts/16472719225) has SHA-256 `b93bc0bb247a69ab058f4370745a2c33398a81e56bd13e1893ff0322f096c4cd`. These are automated and offline checks. Manual clean-profile extension installation/capture and local JSON-download acceptance, Zebra-approved gateway/device checks, and customer acceptance remain separate and **NOT_RUN**.
+
+## Historical verified software baseline
 
 At commit `0ad9035227c4d5a543cb88f9d451423fd5ec5577`, GitHub Actions run [#146](https://github.com/Tmkbs/zebra-evidence-framework/actions/runs/45884549661) passed both offline regression jobs. The consolidated reproduction encoded and decoded five narrated clips, imported three paraphrase-manifest rows, and recounted four archived public report groups (three supporting observations, one counterexample) for a version-context candidate.
 
