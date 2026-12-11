@@ -269,12 +269,12 @@ function normalizeCaseReference(value){
  if(Array.isArray(value.additional_evidence_references)){
   for(const item of value.additional_evidence_references.slice(0,12)){
    const role=caseText(item?.role,64);
-   if(!/^[a-z0-9_]{2,64}$/.test(role))continue;
+   if(!/^[a-z0-9_]{2,64}$/.test(role)||["reader_record","original_question","official_techdocs_target_hint","revision_preview","evidence_report","archive_snapshot"].includes(role))continue;
    const safe=caseReferenceUrl(item?.url,["techdocs.zebra.com","developer.zebra.com","community.zebra.com","github.com"],/^\/.+/);
    if(safe&&!references.some(x=>x.role===role))references.push({role,url:safe});
   }
  }
- const rawRoles=Array.isArray(value.required_reference_roles)?value.required_reference_roles:["reader_record","original_question","evidence_report"];
+ const rawRoles=["reader_record","original_question","evidence_report",...(Array.isArray(value.required_reference_roles)?value.required_reference_roles:[])];
  const required=[...new Set(rawRoles.map(x=>caseText(x,64)).filter(x=>/^[a-z0-9_]{2,64}$/.test(x)))].slice(0,16);
  const missing=required.filter(role=>!references.some(x=>x.role===role));
  const archiveBlobSha=/^[a-f0-9]{40}$/i.test(value.archive_blob_sha||"")?value.archive_blob_sha:"";
@@ -286,7 +286,7 @@ function normalizeCaseReference(value){
   question_status:caseText(value.question_status,80),source_snapshot_status:caseText(value.source_snapshot_status,100),
   archive_blob_sha:archiveBlobSha,source_snapshot_sha256:sourceSha,
   evidence_references:references,required_reference_roles:required,missing_reference_roles:missing,
-  complete:missing.length===0,withhold_full_clip:value.withhold_full_clip===true&&missing.length>0
+  complete:missing.length===0,withhold_full_clip:missing.length>0
  };
 }
 function videoSupport(doc){
@@ -458,11 +458,16 @@ function mount(container,{onStep=()=>{}}={}){
   let plan;try{plan=videoPlan(nextMap)}catch{plan=null}
   videoBox.hidden=!plan;if(!plan)return;
   const canEncode=videoSupport(doc);
-  videoButton.disabled=!canEncode||!!videoJob;
+  const blocked=!!nextCaseReference&&(!normalized||normalized.withhold_full_clip);
+  videoButton.disabled=!canEncode||!!videoJob||blocked;
+  if(blocked){
+   videoNote.textContent=normalized?"Full case-linked video withheld; missing required references: "+normalized.missing_reference_roles.join(", ")+". Export the case review packet instead.":"Invalid case reference; no case-linked video can be generated.";
+   return;
+  }
   videoNote.textContent=canEncode?"Create a "+Math.round(plan.total_duration_ms/1000)+"-second silent, captioned WebM from this explanation. Keep this tab visible during local encoding. No camera, network, or model is used. Review before sharing.":"This browser does not support local WebM encoding. The interactive explanation remains available.";
  }
  videoButton.addEventListener("click",async()=>{
-  if(destroyed||!map||videoJob)return;
+  if(destroyed||!map||videoJob||videoButton.disabled)return;
   clearVideo();pause();
   const win=doc.defaultView,job=new win.AbortController(),currentMap=map;
   videoJob=job;videoButton.disabled=true;cancelButton.hidden=false;videoStatus.textContent="Preparing the current visual explanation…";
@@ -483,7 +488,7 @@ function mount(container,{onStep=()=>{}}={}){
    links.append(download,receipt);videoOutput.append(player,links);
    videoStatus.textContent="Video encoded locally ("+Math.ceil(result.blob.size/1024)+" KB). Preview and review before sharing.";
   }catch(e){if(videoJob===job&&!destroyed)videoStatus.textContent=job.signal.aborted?"Video generation cancelled.":String(e.message||e).slice(0,200)}
-  finally{if(videoJob===job){videoJob=null;cancelButton.hidden=true;videoButton.disabled=!videoSupport(doc)}}
+  finally{if(videoJob===job){videoJob=null;cancelButton.hidden=true;configureVideo(map,videoCaseReference)}}
  });
  cancelButton.addEventListener("click",()=>{if(videoJob)videoJob.abort()});
  function cancel(){if(timer!==null){clearTimeout(timer);timer=null}}

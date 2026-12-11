@@ -46,6 +46,9 @@ test("normalizes a case-linked video receipt with stable IDs, scoped references 
  const partial=S.normalizeCaseReference({...reference,evidence_report_url:""});
  assert.equal(partial.complete,false);assert.deepEqual(partial.missing_reference_roles,["evidence_report"]);
  assert.equal(partial.withhold_full_clip,true);
+ const bypass=S.normalizeCaseReference({...reference,evidence_report_url:"",withhold_full_clip:false,required_reference_roles:[],additional_evidence_references:[{role:"evidence_report",url:"https://techdocs.zebra.com/datawedge/6-2/guide/setup/"}]});
+ assert.equal(bypass.withhold_full_clip,true);
+ assert.deepEqual(bypass.missing_reference_roles,["evidence_report"]);
  const untrusted=S.normalizeCaseReference({...reference,original_source_url:"https://evil.example/private"});
  assert.equal(untrusted.complete,false);assert.ok(!untrusted.evidence_references.some(x=>x.url.includes("evil.example")));
 });

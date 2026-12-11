@@ -255,7 +255,8 @@ function drawContextualMedia(result){
 }
 function storyboardCaseReference(result){
  const row=result.public_case_register_reference?.case;
- if(row){
+ const canonical=result.team_reader_reference;
+ if(row&&!canonical){
   const p=row.provenance||{},s=row.source||{},d=row.documentation||{},context=row.problem_context||{};
   return {case_id:row.case_id,dataset_version:p.dataset_version,source_channel:s.channel,
    reader_url:d.revision_url,original_source_url:s.url,techdocs_url_hint:d.target_url,
@@ -266,7 +267,7 @@ function storyboardCaseReference(result){
    installed_version_verified:context.installed_version_verified,
    question_status:s.question_status,source_snapshot_status:p.source_snapshot?.status};
  }
- const r=result.team_reader_reference;
+ const r=canonical;
  if(r)return {case_id:r.case_id,dataset_version:r.case_dataset_version,source_channel:"public_forum",
   reader_url:r.reader_url,original_source_url:r.report_url,techdocs_url_hint:r.document_url_hint,
   revision_url:r.revision_url,evidence_report_url:r.evidence_report_url,archive_url:r.archive_url,
