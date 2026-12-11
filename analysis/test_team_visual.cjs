@@ -61,6 +61,9 @@ test("browser companion uses same bounded registry and renders through shared st
  assert.ok(page.includes("record.case_reference=story.normalizeCaseReference(caseReference)"));
  assert.ok(page.includes("controller.update(map,{caseReference})"));
  assert.equal(typeof S.normalizeCaseReference,"function");
+ assert.ok(page.includes("record.case_reference=story.normalizeCaseReference(caseReference)"));
+ assert.ok(page.includes("controller.update(map,{caseReference})"));
+ assert.equal(typeof S.normalizeCaseReference,"function");
  assert.doesNotMatch(page,/<(?:iframe|img|video)\b/i);
  for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 });
