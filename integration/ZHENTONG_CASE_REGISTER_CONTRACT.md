@@ -1,6 +1,6 @@
 # Zhentong Ye's Zebra case-register integration contract
 
-Status: read-only adapter proposal for review. This does not replace the TechDocs practicum, its case register, or its writer workflow.
+Status: implemented read-only adapter contract in [PR #39](https://github.com/Tmkbs/zebra-evidence-framework/pull/39); PR remains open for review. This does not replace the TechDocs practicum, its case register, or its writer workflow.
 
 ## Source of truth and current visibility
 
@@ -14,7 +14,15 @@ The public archive now publishes a [two-page customer decision brief](https://gi
 
 The brief's 31 candidate editorial actions are not approvals for all 31 edits. Its requested decision is a limited writer review and support pilot, not production rollout. The public findings can be used without installing the prototype. Keep this decision layer distinct from the case register: the register remains the case-level source, while the brief summarizes selected recommendations and the scope of the proposed pilot.
 
-The three priority pages are [StageNow 5.14 File Manager · Target URI](https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri), [DataWedge 15.0 · Get Scanner Status](https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/#returnvalues), and [DataWedge 15.0 · Get Config](https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/). Engineering confirmation is still required for the URI syntax/file-name interaction and the actual Get Config result key.
+The three priority pages are [StageNow 5.14 File Manager · Target URI](https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri), [DataWedge 15.0 · Get Scanner Status](https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/#returnvalues), and [DataWedge 15.0 · Get Config](https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/).
+
+The current official pages expose these specific text inconsistencies for writer/engineering review:
+
+- **StageNow Target URI:** the section description frames the value as the remote destination for an upload, while its input rule calls it the URI of the source file. Confirm the accepted upload URI syntax and filename interaction before editing the rule.
+- **Get Scanner Status:** the Return Values sentence says the result is the active DataWedge Profile name, while the result extra is `RESULT_SCANNER_STATUS` and its listed values are scanner states. Correct the copied sentence without changing the documented state list.
+- **Get Config:** the Return Values section names `com.symbol.datawedge.api.GET_CONFIG_RESULT`, while the receive-result example checks and reads `com.symbol.datawedge.api.RESULT_GET_CONFIG`. Engineering must verify the actual result key before the prose and sample are aligned.
+
+These are documentation inconsistencies observed in the current public pages, not proof of a device failure or an approved technical correction.
 
 ## Field mapping
 
