@@ -135,3 +135,30 @@ test("the browser intake uses the shared r62 adapter and requires origin review 
  assert.ok(page.includes("row.review.current_decision"));
  assert.ok(page.includes("last.public_case_register_reference"));
 });
+
+test("builds a case-keyed team review with evidence gaps, safe answer draft and review contrasts",()=>{
+ const primary=Adapter.adaptCSV(csv([row()])).rows[0];
+ const relatedRaw=row({
+  "Case ID":"ZF-9e956c2e5922f219",
+  "Feature / Component":"StageNow · File Manager upload destination URI",
+  "Documentation Finding":"The target URI and source-file destination wording need a consistency check.",
+  "Evidence & Missing Content":"Compare target URI with source-file wording in the same File Manager section.",
+  "Editorial disposition":"Retain existing guidance; defer edit",
+  "Current review decision":"Retain existing guidance; defer edit"
+ });
+ const related=Adapter.adaptCSV(csv([row(),relatedRaw])).rows[1];
+ const packet=Intake.buildZebraTeamReview(primary,[primary,related]);
+ assert.equal(packet.schema,"zebra-team-review/v1");
+ assert.equal(packet.case_id,primary.case_id);
+ assert.ok(packet.evidence_gaps.some(g=>g.id==="original_question"));
+ assert.ok(packet.evidence_gaps.some(g=>g.id==="runtime_version"));
+ assert.ok(packet.evidence_gaps.some(g=>g.id==="artifact_receipt"));
+ assert.ok(packet.evidence_gaps.some(g=>g.id==="revision_receipt"));
+ assert.ok(packet.evidence_gaps.some(g=>g.id==="device_validation"));
+ assert.match(packet.answer_guidance_draft,/does not independently establish a confirmed root cause|does not independently establish root cause/i);
+ assert.ok(packet.writer_feedback.suggestions.length>=4);
+ assert.ok(packet.related_cases.some(x=>x.case_id===related.case_id&&x.shared_evidence_report));
+ assert.ok(packet.contrasting_review_cases.some(x=>x.case_id===related.case_id));
+ assert.equal(packet.limits.root_cause_established,false);
+ assert.equal(packet.limits.document_published,false);
+});
