@@ -15,6 +15,10 @@ button{cursor:pointer;font-weight:650;border:1px solid #b8cecc;border-radius:7px
 .step{padding:10px 0;border-bottom:1px solid #e0e6e8}.step:last-child{border-bottom:0}.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:400;margin-top:12px}.check input{margin-top:5px}.check[hidden]{display:none}
 #status{min-height:22px}details{margin-top:12px}summary{cursor:pointer;font-weight:650}footer{margin-top:24px;font-size:12px;color:#536873}
 @media(max-width:660px){header div,main{padding:16px}.grid{grid-template-columns:1fr}.box{padding:16px}h1{font-size:27px}}
+.team-workspace-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.team-workspace-head>div{min-width:240px;flex:1}.team-workspace-head h2{margin-bottom:4px}.team-workspace-head p{max-width:700px}
+.team-case-details{background:#f7f9fa;border:1px solid #e0e7e9;border-radius:9px;padding:13px;margin-top:12px}.team-case-details:empty{display:none}.team-case-details p{margin:5px 0}.team-case-details a{display:inline-block;margin:5px 12px 4px 0}
+.team-review{margin-top:14px;border-top:1px solid #dfe7e8;padding-top:14px}.team-review-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.team-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.team-review-card{min-width:0;background:#f7f9fa;border:1px solid #e0e7e9;border-radius:9px;padding:12px}.team-review-card h3{margin:2px 0 7px}.team-review-card p{margin:5px 0}.team-review-card pre{max-height:none;white-space:pre-wrap}.team-review-list{padding-left:19px;margin:6px 0}.team-review-list li{margin:5px 0}.team-review-cases{display:grid;gap:7px}.team-review-case{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e1e8e9}.team-review-case:last-child{border-bottom:0}.team-review-case button{flex:0 0 auto;padding:6px 9px;font-size:12px}.team-review-state{font-size:12px;color:#51656e}.team-review-gaps{display:grid;gap:7px}.team-review-gap{border-left:3px solid #bd9856;background:#fffaf1;padding:8px 10px;border-radius:4px}.team-review-gap strong{display:block;font-size:13px}.team-review-gap span{display:block;font-size:12px;color:#526671;margin-top:3px}
+@media(max-width:700px){.team-workspace-head{display:block}.team-workspace-head button{width:100%;margin-top:6px}.team-review-grid{grid-template-columns:1fr}.team-review-case{align-items:flex-start}.team-review-case button{max-width:110px;white-space:normal}}
 
 /* The visual guide is the primary interaction, not a decorative screenshot. */
 .vision-shell{border:1px solid #c5d6d7;border-radius:16px;background:#fff;padding:21px;margin:18px 0 20px;box-shadow:0 4px 20px #183c4009}
@@ -63,6 +67,21 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <div id="mediaOutput" class="media-panel" hidden></div>
 <div id="visionOutput"><p class="vision-empty">Preparing the interactive evidence map…</p></div>
 </section>
+<section class="box" id="teamWorkspace">
+<div class="team-workspace-head">
+ <div><div class="kicker">Shared read-only case register</div><h2>Team case workspace</h2><p class="muted">Open a canonical case from the published r62 register. Review its evidence, answer-side gaps and writer feedback without changing the source project.</p></div>
+ <button id="fetchCSV" class="primary">Load published case register</button>
+</div>
+<div class="grid">
+ <div><label for="csvSearch">Find by case ID, feature or decision</label><input id="csvSearch" type="search" placeholder="e.g. DataWedge, StageNow, ZF-…"></div>
+ <div><label for="csvCase">Select a public case</label><select id="csvCase" disabled><option value="">Load the case register first</option></select></div>
+</div>
+<div class="actions"><button id="useCSV" disabled>Open case in Ask &amp; Guide</button><label class="muted" for="csvFile">Or import the downloaded CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"></div>
+<p id="csvStatus" class="muted" role="status" aria-live="polite">The case register is read-only. No case is sent to a model until you confirm the public-material consent and original-question review.</p>
+<div id="caseOrigin" class="team-case-details"></div>
+<div id="teamReviewOutput" class="team-review" hidden></div>
+<div class="actions"><button id="downloadTeamReview" hidden>Download team review packet (JSON)</button></div>
+</section>
 <section class="box">
 <h2>Ask a different question</h2>
 <div id="teamNotice" class="notice" hidden></div>
@@ -79,7 +98,7 @@ button.vision-node[aria-pressed=true]{outline:3px solid #a7d3ca;outline-offset:2
 <p class="muted">Automatic routing currently covers a few DataWedge topics. Other topics require the relevant version-specific article. It is not a full TechDocs search engine.</p>
 <label id="applicabilityField" class="check" hidden><input id="applicability" type="checkbox">I reviewed that the selected TechDocs articles apply to this setup or intended task.</label>
 <details><summary>Import public case handoff</summary><p class="muted">Accepts the team's public case contract, including question and official evidence URLs. Imported text is not treated as verified evidence. A matched first-post review can supply reported case context.</p><input id="importFile" type="file" accept=".json,application/json"><p id="importStatus" class="muted"></p></details>
-<details><summary>Import team public case CSV</summary><p class="muted">Question-only intake: never copies a root-cause label or recommended edit into a model question. Case IDs do not prove original-question provenance.</p><div class="actions"><button id="fetchCSV">Load published team CSV</button><input id="csvFile" type="file" accept=".csv,text/csv"></div><p id="csvStatus" class="muted" role="status"></p><label for="csvCase">Select imported public case</label><select id="csvCase" disabled><option value="">No cases loaded</option></select><button id="useCSV" disabled>Use selected question</button><div id="caseOrigin" class="muted"></div></details>
+<details><summary>Import public case handoff</summary><p class="muted">Accepts the team's public case contract, including question and official evidence URLs. Imported text is not treated as verified evidence. A matched first-post review can supply reported case context.</p><input id="importFile" type="file" accept=".json,application/json"><p id="importStatus" class="muted"></p></details>
 <label class="check"><input id="consent" type="checkbox">I confirm the question and context contain only public or explicitly approved material. No customer SPRs, credentials or private device data.</label>
 <div class="actions"><button id="plan">Offline guidance · no model</button><button id="evidence">Fetch official excerpts only</button><button id="ask" class="primary">Ask configured model</button><button id="compare">Compare baseline / guided</button></div><p id="status" class="muted" role="status" aria-live="polite"></p>
 </section>
