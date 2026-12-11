@@ -48,9 +48,10 @@ const guideChecks=`<script>
   ensure(document.getElementById("csvCase").options.length===2,"Published case options not rendered");
   const search=document.getElementById("csvSearch");search.value="ZF-1307";search.dispatchEvent(new Event("input",{bubbles:true}));
   ensure(document.getElementById("csvCase").options.length===2,"Case search did not filter by canonical ID");
-  document.getElementById("csvCase").value="0";document.getElementById("csvCase").dispatchEvent(new Event("change",{bubbles:true}));
-  document.getElementById("useCSV").click();
-  await new Promise(resolve=>setTimeout(resolve,80));
+  search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));
+  ensure(document.getElementById("loadTeamCase").disabled===false,"Canonical Team Reader shortcut was not enabled");
+  document.getElementById("loadTeamCase").click();
+  await new Promise(resolve=>setTimeout(resolve,120));
   ensure(caseId==="ZF-2d4d077ffd880919"&&caseRegisterRecord?.case_id===caseId,"Opening a register case lost canonical identity");
   ensure(document.getElementById("product").value==="datawedge"&&document.getElementById("version").value==="","Team Reader crosswalk did not preserve product while leaving documentation edition unconfirmed");
   ensure(document.getElementById("installedRelease").value==="6.2.23","Team Reader crosswalk did not preserve the reported runtime version");
