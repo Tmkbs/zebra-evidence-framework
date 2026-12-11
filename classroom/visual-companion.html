@@ -45,13 +45,20 @@ function openCompanion(){
  if(!item){$("error").hidden=false;$("error").textContent="No reviewed visual companion is mapped to this reader key. Return to the team document reader; no technical visual was generated.";return}
  const map=api.graph(key);
  record={schema:"zebra-team-companion-result/v1",reader_key:key,source:api.handoff(key),visual_guidance:map,visual_storyboard:story.build(map),self_check:null,model_calls:0,device_tested:false};
+ const caseReference={case_id:record.source.case_id,dataset_version:record.source.case_dataset_version,source_channel:"public_forum",
+  reader_url:record.source.reader_url,original_source_url:record.source.report_url,techdocs_url_hint:record.source.document_url_hint,
+  revision_url:record.source.revision_url,evidence_report_url:record.source.evidence_report_url,archive_url:record.source.archive_url,
+  archive_blob_sha:record.source.source_snapshot?.archive_blob_sha||"",source_snapshot_sha256:record.source.source_snapshot?.source_snapshot_sha256||"",
+  document_edition:record.source.reader_document_edition,reported_version:record.source.reported_version,installed_version_verified:false,
+  question_status:record.source.question_origin,source_snapshot_status:record.source.source_snapshot?.status};
+ record.case_reference=story.normalizeCaseReference(caseReference);
  $("title").textContent=item.title;$("scope").textContent="Public forum report · DataWedge "+item.reported_version+" (self-reported) · team article edition "+item.reader_document_edition+" · "+item.release+" review";
  $("reader").href=item.reader_url;
  const local=location.protocol==="file:"||["127.0.0.1","localhost"].includes(location.hostname);
  const guideBase=local||location.hostname==="tmkbs.github.io"?"answer-guidance.html":"https://tmkbs.github.io/zebra-evidence-framework/classroom/answer-guidance.html";
  $("ask").href=guideBase+"?reader="+encodeURIComponent(key);$("archive").href=item.archive_url;
  for(const id of ["nav","player","check","boundary","exportRow"])$(id).hidden=false;
- const controller=story.mount($("player"));controller.update(map);
+ const controller=story.mount($("player"));controller.update(map,{caseReference});
  window.addEventListener("pagehide",()=>controller.destroy(),{once:true});
  for(const b of $("choices").querySelectorAll("button"))b.addEventListener("click",()=>{
   record.self_check=api.checkpoint(key,b.dataset.choice);$("feedback").textContent=record.self_check.feedback;
