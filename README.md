@@ -1,7 +1,8 @@
 # Zebra Forge — Interactive Tech Docs with Conversation and Video
 
 **Current handoff:** [Final delivery package](delivery/README.md)  
-**Engineering review:** [PR #39 — consolidated Chrome extension integration](https://github.com/Tmkbs/zebra-evidence-framework/pull/39) — draft; automated CI passed, not merged.  
+**Engineering review:** [PR #39 — consolidated Chrome extension integration](https://github.com/Tmkbs/zebra-evidence-framework/pull/39) — open and ready for review; all three CI jobs passed, not merged.  
+**Current customer brief:** [Two-page PDF](https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.pdf) · [Editable Markdown](https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.md) — published December 8; separate from prototype and deployment status.  
 **Supersedes:** [PR #35](https://github.com/Tmkbs/zebra-evidence-framework/pull/35) and [PR #34](https://github.com/Tmkbs/zebra-evidence-framework/pull/34).  
 **Previous delivery baseline:** PR #30 and PR #33 were merged on November 28; customer deployment and acceptance remain separate.
 
@@ -50,7 +51,7 @@ At commit `0ad9035227c4d5a543cb88f9d451423fd5ec5577`, GitHub Actions run [#146](
 
 These are software and annotated-input checks, not live model accuracy results. The reproduction recorded zero live model calls, zero validated global patterns, evolutionary fitness NOT RUN, and document-revision/answer-strategy/learning effects NOT MEASURED.
 
-The current public r62 case workbook contains 57 records across 21 columns: 54 public-forum cases and three historical Stack Overflow references. A read-only adapter preserves all 57 original IDs and fields; the historical references remain excluded, and no register row is admitted to answer generation or blind evaluation. This is case-register coverage, not an evaluated denominator.
+The current public r62 case workbook contains 57 records across 21 columns: 54 public-forum cases and three historical Stack Overflow references. The current customer brief groups the 54 public questions into 31 candidate editorial actions (3 priority and 28 other), 14 provisional retain decisions, eight requiring more facts, and one draft-note correction. These are editorial dispositions, not approved changes, an evaluated denominator, or model outcomes. A read-only adapter preserves all 57 original IDs and fields; the three historical references remain excluded, and no register row is admitted to answer generation or blind evaluation.
 
 ## Run the prototype outside Northwestern
 

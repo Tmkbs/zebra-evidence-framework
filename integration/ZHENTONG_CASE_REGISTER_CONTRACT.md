@@ -8,6 +8,14 @@ The currently accessible public project record is the `1235357/zebra-public-site
 
 The current workbook has 57 rows and 21 columns: 54 public-forum cases with `ZF-<16 hex>` IDs and 3 historical Stack Overflow references with `DW-SO-<numeric ID>` IDs. All rows use dataset version `public-table-20261120-r62`. The current review-decision distribution is 3 priority correction candidates, 28 editorial candidates, 8 requiring more evidence, 14 retain/defer decisions, 3 historical references, and 1 action-text correction. These are editorial dispositions, not answer labels or blind evaluation outcomes.
 
+## Current client-facing decision
+
+The public archive now publishes a [two-page customer decision brief](https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.pdf) and [editable Markdown](https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.md), dated December 8. It sets the current customer-facing direction: improve documentation consistency before proposing a new platform, review three concrete TechDocs corrections, add a small writer-quality check, and pilot read-only cited answer drafts with human review.
+
+The brief's 31 candidate editorial actions are not approvals for all 31 edits. Its requested decision is a limited writer review and support pilot, not production rollout. The public findings can be used without installing the prototype. Keep this decision layer distinct from the case register: the register remains the case-level source, while the brief summarizes selected recommendations and the scope of the proposed pilot.
+
+The three priority pages are [StageNow 5.14 File Manager · Target URI](https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri), [DataWedge 15.0 · Get Scanner Status](https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/#returnvalues), and [DataWedge 15.0 · Get Config](https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/). Engineering confirmation is still required for the URI syntax/file-name interaction and the actual Get Config result key.
+
 ## Field mapping
 
 The shared adapter in `classroom/guidance-intake.js` preserves all 21 source fields under `raw_register_fields` and exposes a normalized view to the browser. `analysis/zebra-case-register.cjs` is a thin Node test/automation wrapper over that same implementation:

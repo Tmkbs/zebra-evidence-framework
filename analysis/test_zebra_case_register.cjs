@@ -162,3 +162,14 @@ test("builds a case-keyed team review with evidence gaps, safe answer draft and 
  assert.equal(packet.limits.root_cause_established,false);
  assert.equal(packet.limits.document_published,false);
 });
+
+test("surfaces the current customer decision brief without treating editorial candidates as approved changes",()=>{
+ const page=require("node:fs").readFileSync(require("node:path").join(__dirname,"../classroom/answer-guidance.html"),"utf8");
+ assert.ok(page.includes('id="customerDecision"'));
+ assert.ok(page.includes("Zebra_Client_Decision_Brief.md"));
+ assert.ok(page.includes("StageNow 5.14 File Manager"));
+ assert.ok(page.includes("DataWedge 15.0 · Get Scanner Status"));
+ assert.ok(page.includes("DataWedge 15.0 · Get Config"));
+ assert.ok(page.includes("31 candidate editorial actions are review decisions, not approved edits or measured defect rates"));
+ assert.ok(page.includes("limited writer review and a support pilot, not production rollout"));
+});
