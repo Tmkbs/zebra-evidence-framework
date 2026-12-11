@@ -64,6 +64,7 @@ const guideChecks=`<script>
   ensure(document.getElementById("downloadTeamReview").hidden===false,"Review packet export is unavailable");
   ensure(last?.team_review?.case_id===caseId&&last.plan.state==="clarification_required","Offline plan did not retain the case-linked review");
   ensure(last.team_reader_reference?.case_id===caseId,"Answer plan did not retain the Team Reader crosswalk");
+  ensure(last.team_review.team_reader_reference?.reader_key==="dw62-intent-receiver","Exportable answer handoff omitted the Team Reader crosswalk");
   ensure(!document.getElementById("consent").checked&&window.__calls===0,"The workspace inferred consent or used the network");
   document.documentElement.dataset.teamTest="pass";
  }catch(e){document.documentElement.dataset.teamTest="fail";const el=document.createElement("pre");el.id="test-error";el.textContent=e.stack||e.message;document.body.append(el)}
