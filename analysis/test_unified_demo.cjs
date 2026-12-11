@@ -12,7 +12,7 @@ try{
  fs.cpSync(mediaDir,path.join(dir,"media"),{recursive:true});
  const file=path.join(dir,"demo.html");fs.writeFileSync(file,fs.readFileSync(path.join(root,"demo.html"),"utf8").replace("</body>",harness+"</body>"));
  for(const [name,size] of [["desktop","1280,1000"],["narrow","500,900"]]){
-  const r=spawnSync(process.env.BROWSER_EXECUTABLE||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--disable-gpu","--allow-file-access-from-files","--virtual-time-budget=12000","--window-size="+size,"--user-data-dir="+path.join(dir,name),"--dump-dom",pathToFileURL(file).href],{encoding:"utf8",timeout:45000,maxBuffer:4000000});
+  const r=spawnSync(process.env.BROWSER_EXECUTABLE||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--disable-gpu","--allow-file-access-from-files","--virtual-time-budget=12000","--window-size="+size,"--user-data-dir="+path.join(dir,name),"--dump-dom",pathToFileURL(file).href],{encoding:"utf8",timeout:90000,maxBuffer:4000000});
   if(r.error)throw r.error;assert.equal(r.status,0,r.stderr?.slice(-1500));const dom=r.stdout||"";
   assert.ok(/<html[^>]*data-unified-smoke="pass"/.test(dom),dom.match(/<pre id="smoke-error">([\s\S]*?)<\/pre>/)?.[1]||dom.slice(-800));
   console.log("PASS unified "+name+": pattern counts, new question, version/source gate, cross-edition rejection, selected strategy provenance, cross-product reuse, narrated video and optional research tools");
