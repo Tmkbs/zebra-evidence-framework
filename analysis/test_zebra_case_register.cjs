@@ -84,6 +84,19 @@ test("accepts the actual historical Stack Overflow IDs but keeps them outside fo
  assert.equal(c.admission.eligible_for_blind_evaluation,false);
  assert.throws(()=>Adapter.toGuidanceDraft(c),/cannot enter the Ask & Guide workflow/);
 });
+test("recognizes abbreviated product names in public case features",()=>{
+ const cases=[
+  ["EHS · Settings access","ehs",true],
+  ["RFID · Reader connection","rfid",false],
+  ["OEMInfo · Configuration","oeminfo",false],
+  ["MX · File Manager","mx",false]
+ ];
+ for(const [feature,expected,supported] of cases){
+  const c=Adapter.adaptCSV(csv([row({"Feature / Component":feature})])).rows[0];
+  assert.equal(c.product_hint,expected,feature);
+  assert.equal(c.guidance_product_supported,supported,feature+" guidance support");
+ }
+});
 test("does not misclassify EMDK for Xamarin as EMDK for Android",()=>{
  const c=Adapter.adaptCSV(csv([row({"Feature / Component":"EMDK for MAUI/Xamarin · Setup"})])).rows[0];
  assert.equal(c.product_hint,"emdk-for-xamarin");

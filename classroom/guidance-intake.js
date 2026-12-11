@@ -100,10 +100,10 @@ const ZEBRA_CASE_COLUMNS=Object.freeze({
 });
 const ZEBRA_PRODUCT_HINTS=[
  [/DataWedge/i,"datawedge"],[/StageNow/i,"stagenow"],[/Enterprise Browser/i,"enterprise-browser"],
- [/Enterprise Home Screen|\\bEHS\\b/i,"ehs"],
+ [/Enterprise Home Screen|\bEHS\b/i,"ehs"],
  [/EMDK.*(?:MAUI|Xamarin)|(?:MAUI|Xamarin).*EMDK/i,"emdk-for-xamarin"],
  [/EMDK.*Android|Android.*EMDK/i,"emdk-for-android"],
- [/\\bRFID\\b/i,"rfid"],[/\\bOEMInfo\\b/i,"oeminfo"],[/\\bMX\\b.*(?:FileMgr|File Manager)/i,"mx"]
+ [/\bRFID\b/i,"rfid"],[/\bOEMInfo\b/i,"oeminfo"],[/\bMX\b.*(?:FileMgr|File Manager)/i,"mx"]
 ];
 const ZEBRA_GUIDANCE_PRODUCTS=new Set(["datawedge","stagenow","enterprise-browser","ehs","emdk-for-android"]);
 function isZebraCaseRegisterCSV(s){
@@ -113,7 +113,7 @@ function isZebraCaseRegisterCSV(s){
 function adaptZebraCaseRegisterCSV(csv){
  const {headers,rows}=parseCSV(csv),indexes={};
  for(const [key,label] of Object.entries(ZEBRA_CASE_COLUMNS)){
-  const normalized=label.toLowerCase().replace(/[_-]+/g," ").replace(/\\s+/g," ");
+  const normalized=label.toLowerCase().replace(/[_-]+/g," ").replace(/\s+/g," ");
   indexes[key]=headers.indexOf(normalized);
   if(indexes[key]<0)throw Error("Missing Zebra case register column: "+label);
  }
