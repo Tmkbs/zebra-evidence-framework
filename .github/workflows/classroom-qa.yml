@@ -27,7 +27,7 @@ jobs:
         run: npm --prefix extension/techdocs-maintenance test
 
       - name: Build the installable unpacked Chrome extension
-        run: node extension/techdocs-maintenance/build-assistant.mjs qa-output/zebra-techdocs-extension
+        run: mkdir -p qa-output && node extension/techdocs-maintenance/build-assistant.mjs qa-output/zebra-techdocs-extension
 
       - name: Verify the extension package is complete
         run: |
