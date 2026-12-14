@@ -56,3 +56,61 @@ test("guided experiment is passed through the existing inference engine and rece
  assert.equal(modelCalls,1);assert.equal(r.strategy_candidate_id,candidate.id);assert.equal(r.model_runs_completed,1);
  await assert.rejects(G.run({...input,action:"compare"},cfg,()=>assert.fail("network")),/restricted to guided/);
 });
+
+const retrievalPilot=require("./evolution-retrieval-pilot.cjs");
+test("offline retrieval pilot reproduces grouped held-out results under Node",()=>{
+ const result=retrievalPilot.run(retrievalPilot.data);
+ assert.equal(result.documents,341);
+ assert.equal(result.total_cases,40);
+ assert.equal(result.cited_cases,20);
+ assert.equal(result.eligible_cases,15);
+ assert.equal(result.excluded_no_citations,20);
+ assert.equal(result.excluded_no_catalog_match,5);
+ assert.equal(result.groups,9);
+ assert.equal(result.results.length,15);
+ assert.equal(result.model_calls,0);
+ assert.ok(Math.abs(result.aggregate.bm25.mrr-0.3153176197731568)<1e-12);
+ assert.ok(Math.abs(result.aggregate.random.mrr-0.24717614821223066)<1e-12);
+ assert.ok(Math.abs(result.aggregate.evolution.mrr-0.29507169259164606)<1e-12);
+ assert.ok(result.aggregate.evolution.mrr<result.aggregate.bm25.mrr);
+ assert.ok(result.aggregate.evolution.mrr>result.aggregate.random.mrr);
+ assert.equal(result.aggregate.evolution.hit5,0.4);
+});
+
+
+const ecDemo=require("./ec-demo.cjs");
+const retrievalFollowup=require("./evolution-retrieval-followup.cjs");
+test("EC presentation uses real fixed-fold lineage and shared-budget metrics",()=>{
+ const r=retrievalPilot.run(retrievalPilot.data);
+ const output=ecDemo.renderPilot(r);
+ assert.match(output,/First actual accepted offspring/);
+ assert.match(output,/0\.3153/);
+ assert.match(output,/0\.2951/);
+ assert.match(output,/do not promote learned weights/i);
+ console.log(output);
+});
+test("frozen ten-seed additional archive follow-up reproduces recorded metrics",()=>{
+ const r=retrievalFollowup.run(retrievalPilot,retrievalFollowup.additional);
+ assert.equal(r.counts.old,40);
+ assert.equal(r.counts.oldEligible,15);
+ assert.equal(r.counts.additional,60);
+ assert.equal(r.counts.newEligible,17);
+ assert.equal(r.counts.newUnseenCitation,8);
+ assert.equal(r.counts.allEligible,32);
+ assert.equal(r.seeds.length,10);
+ assert.equal(r.budget,64);
+ assert.equal(r.modelCalls,0);
+ assert.equal(r.rankChecks,128);
+ assert.equal(r.devRecords.length,540);
+ assert.equal(r.freshRecords.length,60);
+ assert.ok(r.freshRecords.every(x=>x.trace.length===64&&x.test.length===17));
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-12, a+" != "+b);
+ near(r.oldCV.methods.evolution.mrr,0.3017130014500603);
+ near(r.newFrozen.bm25.mrr,0.17697494950852588);
+ near(r.newFrozen.equal.mrr,0.2805110301053076);
+ near(r.newFrozen.methods.random.mrr,0.2755600481230285);
+ near(r.newFrozen.methods.evolution.mrr,0.2759804905104036);
+ near(r.newUnseen.bm25.mrr,0.17883868764563657);
+ near(r.newUnseen.methods.evolution.mrr,0.16732352181405127);
+ console.log(ecDemo.renderFollowup(r));
+});
